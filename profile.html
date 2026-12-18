@@ -4,139 +4,192 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" href="images/OB.png" type="image/png">
+  <meta name="description" content="Profile, qualifications, interests, and contact details for Oliver Brady." />
+  <link rel="icon" href="images/OB_white_circle.png" type="image/png" />
   <title>Oliver Brady - Profile</title>
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages/profile.css" />
 </head>
 
 <body>
-  <div class="container">
-    <header class="site-header">
-      <a href="index.html" class="header-link">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Persistent Site Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link" aria-label="Oliver Brady — Home">
         <div class="portrait-wrapper">
-          <img src="images/Portrait.JPG" alt="Oliver Brady Portrait" class="portrait-default">
-          <img src="images/OB_white_circle.png" alt="Oliver Brady Logo" class="portrait-hover">
+          <img src="images/Portrait.JPG" alt="Oliver Brady Portrait" class="portrait-default" />
+          <img src="images/OB_white_circle.png" alt="Oliver Brady Logo" class="portrait-hover" />
         </div>
         <div class="name-group">
-          <h1>Oliver Brady</h1>
-          <p>Learning More • Going Further</p>
+          <span class="brand-title">Oliver Brady</span>
+          <span class="brand-tagline">Learning More • Going Further</span>
         </div>
       </a>
-    </header>
 
-    <main class="content">
-      <div class="track-wrapper">
-        <button class="scroll-btn left-btn" id="scrollLeftBtn" aria-label="Scroll Left">❮</button>
+      <nav class="primary-nav" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="profile.html" aria-current="page">Profile</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="timeline.html">Timeline</a>
+      </nav>
 
-        <div class="track-container" id="profile-container" role="list">
-          <div class="track-item track-item-scrollable profile-card hero" role="listitem">
-            <h2>Hi, I'm Oliver.</h2>
-            <p>
-              I enjoy the challenge of turning theory into practice. I am motivated by the full implementation of
-              approaches, seeing how mathematical methodologies can genuinely impact the real world. I bring this same
-              active mindset to my personal life, constantly pushing my limits through endurance sports and exploration.
-            </p>
+      <div class="header-socials social-links" aria-label="Social Links">
+        <a href="https://www.linkedin.com/in/oliver-brady-60729a12a/" target="_blank" rel="noopener noreferrer"
+          class="social-btn" aria-label="LinkedIn">
+          <img src="images/linkedin_logo.png" alt="LinkedIn" />
+        </a>
+        <a href="https://www.instagram.com/_oliverbrady_/" target="_blank" rel="noopener noreferrer"
+          class="social-btn" aria-label="Instagram">
+          <img src="images/instagram_logo.png" alt="Instagram" />
+        </a>
+        <a href="mailto:contact@oliverbrady.uk" class="social-btn" data-copy-email="contact@oliverbrady.uk"
+          aria-label="Copy Email Address">
+          <img src="images/email.png" alt="Email" />
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="site-main">
+    <div class="page-intro">
+      <h1>Profile</h1>
+    </div>
+
+    <div class="profile-bento">
+      <!-- Bio Hero Card -->
+      <section class="profile-card profile-card--hero profile-card--bio card" aria-labelledby="bio-heading">
+        <h2 id="bio-heading">Hi, I'm Oliver.</h2>
+        <p class="prose">
+          I enjoy the challenge of turning theory into practice. I am motivated by the full implementation of
+          approaches, seeing how mathematical methodologies can genuinely impact the real world. I bring this same
+          active mindset to my personal life, constantly pushing my limits through endurance sports and exploration.
+        </p>
+      </section>
+
+      <!-- Current Positions & Qualifications Card -->
+      <section class="profile-card profile-card--hero profile-card--credentials card" aria-label="Positions and Qualifications">
+        <div class="credentials-section">
+          <h3>Current Positions</h3>
+          <div class="role-item">
+            <strong class="role-title">Primary Role Title</strong>
+            <span class="role-org">Organisation / Institution Name</span>
           </div>
-
-          <div class="track-item track-item-scrollable profile-card hero" role="listitem">
-            <h3>Current Positions</h3>
-            <div class="role-item">
-              <strong>Primary Role Title</strong><br>
-              <span class="role-org">Organisation / Institution Name</span>
-            </div>
-            <div class="role-item">
-              <strong>Secondary Role Title</strong><br>
-              <span class="role-org">Organisation / Institution Name</span>
-            </div>
-            <h3>Qualifications</h3>
-            <div class="role-item">
-              <strong>Masters of Natural Sciences</strong><br>
-              <span class="role-org">University of East Anglia</span>
-            </div>
-            <div class="role-item">
-              <strong>PhD Statistical Applied Mathematics</strong><br>
-              <span class="role-org">University of Bath (Current)</span>
-            </div>
-            <div class="tags-group" style="margin-top: auto;">
-              <span class="skill-tag">Active</span>
-              <span class="skill-tag">2026</span>
-            </div>
-          </div>
-
-          <a href="portfolio.html" class="track-item track-item-scrollable profile-card" role="listitem">
-            <h3>Academic</h3>
-            <div class="tags-group">
-              <span class="skill-tag">Mathematical Modelling</span>
-              <span class="skill-tag">Interdisciplinary Research</span>
-              <span class="skill-tag">Data Analysis</span>
-            </div>
-            <span class="funnel-arrow">View Portfolio ➔</span>
-          </a>
-
-          <a href="timeline.html" class="track-item track-item-scrollable profile-card" role="listitem">
-            <h3>Athletic &amp; Adventure</h3>
-            <div class="tags-group">
-              <span class="skill-tag">Triathlon</span>
-              <span class="skill-tag">Yoga</span>
-              <span class="skill-tag">Hiking</span>
-            </div>
-            <span class="funnel-arrow">Explore Timeline ➔</span>
-          </a>
-
-          <a href="portfolio.html" class="track-item track-item-scrollable profile-card" role="listitem">
-            <h3>Artistic</h3>
-            <div class="tags-group">
-              <span class="skill-tag">Music</span>
-              <span class="skill-tag">Photography</span>
-              <span class="skill-tag">Poetry</span>
-            </div>
-            <span class="funnel-arrow">View Portfolio ➔</span>
-          </a>
-
-          <div class="track-item track-item-scrollable profile-card contact-card" role="listitem">
-            <h3>Contact Me</h3>
-            <p>I am always open to new connections, collaborative projects, and discussing shared interests.</p>
-            <div class="social-icons" style="margin-top: auto; padding-top: 1rem;">
-              <a href="https://www.linkedin.com/in/oliver-brady-60729a12a/" target="_blank" rel="noopener noreferrer"
-                aria-label="LinkedIn">
-                <img src="images/linkedin_logo.png" alt="LinkedIn">
-              </a>
-              <a href="https://www.instagram.com/_oliverbrady_/" target="_blank" rel="noopener noreferrer"
-                aria-label="Instagram">
-                <img src="images/instagram_logo.png" alt="Instagram">
-              </a>
-              <a href="mailto:contact@oliverbrady.uk" id="copy-email-btn" aria-label="Copy Email Address">
-                <img src="images/email.png" alt="Email">
-              </a>
-            </div>
+          <div class="role-item">
+            <strong class="role-title">Secondary Role Title</strong>
+            <span class="role-org">Organisation / Institution Name</span>
           </div>
         </div>
 
-        <button class="scroll-btn right-btn" id="scrollRightBtn" aria-label="Scroll Right">❯</button>
+        <div class="credentials-section">
+          <h3>Qualifications</h3>
+          <div class="role-item">
+            <strong class="role-title">Masters of Natural Sciences</strong>
+            <span class="role-org">University of East Anglia</span>
+          </div>
+          <div class="role-item">
+            <strong class="role-title">PhD Statistical Applied Mathematics</strong>
+            <span class="role-org">University of Bath (Current)</span>
+          </div>
+        </div>
+
+        <div class="tags-group credentials-tags">
+          <span class="skill-tag">Active</span>
+          <span class="skill-tag">2026</span>
+        </div>
+      </section>
+
+      <!-- Domain Pillar Cards -->
+      <a href="portfolio.html?category=Academic" class="profile-card profile-card--pillar card">
+        <h3>Academic</h3>
+        <div class="tags-group">
+          <span class="skill-tag">Mathematical Modelling</span>
+          <span class="skill-tag">Interdisciplinary Research</span>
+          <span class="skill-tag">Data Analysis</span>
+        </div>
+        <span class="funnel-arrow">View Portfolio ➔</span>
+      </a>
+
+      <a href="timeline.html" class="profile-card profile-card--pillar card">
+        <h3>Athletic &amp; Adventure</h3>
+        <div class="tags-group">
+          <span class="skill-tag">Triathlon</span>
+          <span class="skill-tag">Yoga</span>
+          <span class="skill-tag">Hiking</span>
+        </div>
+        <span class="funnel-arrow">Explore Timeline ➔</span>
+      </a>
+
+      <a href="portfolio.html?category=Artistic" class="profile-card profile-card--pillar card">
+        <h3>Artistic</h3>
+        <div class="tags-group">
+          <span class="skill-tag">Music</span>
+          <span class="skill-tag">Photography</span>
+          <span class="skill-tag">Poetry</span>
+        </div>
+        <span class="funnel-arrow">View Portfolio ➔</span>
+      </a>
+
+      <!-- Contact Card -->
+      <section class="profile-card profile-card--contact card" aria-labelledby="contact-heading">
+        <div class="contact-copy">
+          <h3 id="contact-heading">Contact Me</h3>
+          <p class="prose">I am always open to new connections, collaborative projects, and discussing shared interests.</p>
+        </div>
+        <div class="social-links" aria-label="Contact Links">
+          <a href="https://www.linkedin.com/in/oliver-brady-60729a12a/" target="_blank" rel="noopener noreferrer"
+            class="social-btn social-btn--large" aria-label="LinkedIn">
+            <img src="images/linkedin_logo.png" alt="LinkedIn" />
+          </a>
+          <a href="https://www.instagram.com/_oliverbrady_/" target="_blank" rel="noopener noreferrer"
+            class="social-btn social-btn--large" aria-label="Instagram">
+            <img src="images/instagram_logo.png" alt="Instagram" />
+          </a>
+          <a href="mailto:contact@oliverbrady.uk" class="social-btn social-btn--large"
+            data-copy-email="contact@oliverbrady.uk" aria-label="Copy Email Address">
+            <img src="images/email.png" alt="Email" />
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-brand">Oliver Brady • Learning More • Going Further</span>
+      <div class="social-links" aria-label="Footer Social Links">
+        <a href="https://www.linkedin.com/in/oliver-brady-60729a12a/" target="_blank" rel="noopener noreferrer"
+          class="social-btn" aria-label="LinkedIn">
+          <img src="images/linkedin_logo.png" alt="LinkedIn" />
+        </a>
+        <a href="https://www.instagram.com/_oliverbrady_/" target="_blank" rel="noopener noreferrer"
+          class="social-btn" aria-label="Instagram">
+          <img src="images/instagram_logo.png" alt="Instagram" />
+        </a>
+        <a href="mailto:contact@oliverbrady.uk" class="social-btn" data-copy-email="contact@oliverbrady.uk"
+          aria-label="Copy Email Address">
+          <img src="images/email.png" alt="Email" />
+        </a>
       </div>
-    </main>
-  </div>
+    </div>
+  </footer>
 
   <div id="copy-toast" class="copy-toast" role="status" aria-live="polite">
     Email copied to clipboard!
   </div>
 
-  <script src="app.js"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      new TrackController({
-        container: document.getElementById("profile-container"),
-        leftBtn: document.getElementById("scrollLeftBtn"),
-        rightBtn: document.getElementById("scrollRightBtn")
-      });
-
-      const clipboard = new ClipboardService("copy-toast");
-      document.getElementById("copy-email-btn").addEventListener("click", (e) => {
-        clipboard.copyEmail(e, "contact@oliverbrady.uk");
-      });
-    });
-  </script>
+  <script type="module" src="js/pages/profile.js"></script>
 </body>
 
 </html>

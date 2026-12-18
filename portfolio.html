@@ -4,135 +4,104 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" href="images/OB.png" type="image/png">
+  <meta name="description" content="Academic, athletic, and artistic portfolio projects by Oliver Brady." />
+  <link rel="icon" href="images/OB_white_circle.png" type="image/png" />
   <title>Oliver Brady - Portfolio</title>
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages/portfolio.css" />
 </head>
 
 <body>
-  <div class="container">
-    <header class="site-header">
-      <a href="index.html" class="header-link">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Persistent Site Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link" aria-label="Oliver Brady — Home">
         <div class="portrait-wrapper">
-          <img src="images/Portrait.JPG" alt="Oliver Brady Portrait" class="portrait-default">
-          <img src="images/OB_white_circle.png" alt="Oliver Brady Logo" class="portrait-hover">
+          <img src="images/Portrait.JPG" alt="Oliver Brady Portrait" class="portrait-default" />
+          <img src="images/OB_white_circle.png" alt="Oliver Brady Logo" class="portrait-hover" />
         </div>
         <div class="name-group">
-          <h1>Oliver Brady</h1>
-          <p>Learning More • Going Further</p>
+          <span class="brand-title">Oliver Brady</span>
+          <span class="brand-tagline">Learning More • Going Further</span>
         </div>
       </a>
-    </header>
 
-    <main class="content">
-      <div class="filter-wrapper" id="filter-container" role="group" aria-label="Portfolio Category Filters"></div>
+      <nav class="primary-nav" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="profile.html">Profile</a>
+        <a href="portfolio.html" aria-current="page">Portfolio</a>
+        <a href="timeline.html">Timeline</a>
+      </nav>
 
-      <div class="track-wrapper">
-        <button class="scroll-btn left-btn" id="scrollLeftBtn" aria-label="Scroll Left">❮</button>
-
-        <div class="track-container" id="portfolio-container" role="list">
-          <p class="status-message">Loading portfolio...</p>
-        </div>
-
-        <button class="scroll-btn right-btn" id="scrollRightBtn" aria-label="Scroll Right">❯</button>
+      <div class="header-socials social-links" aria-label="Social Links">
+        <a href="https://www.linkedin.com/in/oliver-brady-60729a12a/" target="_blank" rel="noopener noreferrer"
+          class="social-btn" aria-label="LinkedIn">
+          <img src="images/linkedin_logo.png" alt="LinkedIn" />
+        </a>
+        <a href="https://www.instagram.com/_oliverbrady_/" target="_blank" rel="noopener noreferrer"
+          class="social-btn" aria-label="Instagram">
+          <img src="images/instagram_logo.png" alt="Instagram" />
+        </a>
+        <a href="mailto:contact@oliverbrady.uk" class="social-btn" data-copy-email="contact@oliverbrady.uk"
+          aria-label="Copy Email Address">
+          <img src="images/email.png" alt="Email" />
+        </a>
       </div>
-    </main>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="site-main">
+    <div class="page-intro">
+      <h1>Portfolio</h1>
+    </div>
+
+    <div class="controls-bar">
+      <div class="filter-toolbar" id="filter-container" role="group" aria-label="Portfolio Category Filters"></div>
+      <span id="results-count" class="results-count" aria-live="polite"></span>
+    </div>
+
+    <div class="portfolio-grid" id="portfolio-container" role="list">
+      <p class="status-message">Loading portfolio...</p>
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-brand">Oliver Brady • Learning More • Going Further</span>
+      <div class="social-links" aria-label="Footer Social Links">
+        <a href="https://www.linkedin.com/in/oliver-brady-60729a12a/" target="_blank" rel="noopener noreferrer"
+          class="social-btn" aria-label="LinkedIn">
+          <img src="images/linkedin_logo.png" alt="LinkedIn" />
+        </a>
+        <a href="https://www.instagram.com/_oliverbrady_/" target="_blank" rel="noopener noreferrer"
+          class="social-btn" aria-label="Instagram">
+          <img src="images/instagram_logo.png" alt="Instagram" />
+        </a>
+        <a href="mailto:contact@oliverbrady.uk" class="social-btn" data-copy-email="contact@oliverbrady.uk"
+          aria-label="Copy Email Address">
+          <img src="images/email.png" alt="Email" />
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite">
+    Email copied to clipboard!
   </div>
 
-  <script src="app.js"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const portfolioContainer = document.getElementById("portfolio-container");
-      const filterContainer = document.getElementById("filter-container");
-
-      const track = new TrackController({
-        container: portfolioContainer,
-        leftBtn: document.getElementById("scrollLeftBtn"),
-        rightBtn: document.getElementById("scrollRightBtn")
-      });
-
-      let portfolioData = [];
-
-      function buildMediaMarkup(item) {
-        const src = escapeHtml(item.source);
-        const title = escapeHtml(item.title);
-
-        switch (item.type) {
-          case "image":
-            return `<img src="${src}" alt="${title}" class="media-content" loading="lazy">`;
-          case "video":
-            return `<video controls class="media-content"><source src="${src}" type="video/mp4"></video>`;
-          case "youtube":
-            return `<div class="video-responsive"><iframe src="${src}" title="${title}" allowfullscreen loading="lazy"></iframe></div>`;
-          case "pdf":
-            return `<div class="media-callout pdf-variant"><span>PDF Document</span><a href="${src}" target="_blank" rel="noopener noreferrer" class="callout-btn">View</a></div>`;
-          case "website":
-            return `<div class="media-callout web-variant"><span>Webpage</span><a href="${src}" target="_blank" rel="noopener noreferrer" class="callout-btn">View</a></div>`;
-          default:
-            return "";
-        }
-      }
-
-      function renderPortfolioItems(selectedCategories = []) {
-        const filtered = selectedCategories.length === 0
-          ? portfolioData
-          : portfolioData.filter((item) => item.category.some((cat) => selectedCategories.includes(cat)));
-
-        if (filtered.length === 0) {
-          portfolioContainer.innerHTML = `<p class="status-message error">No items match the selected filters.</p>`;
-          track.updateArrows();
-          return;
-        }
-
-        portfolioContainer.innerHTML = filtered
-          .map((item) => {
-            const tags = item.category.map((cat) => `<span class="tag">${escapeHtml(cat)}</span>`).join("");
-            return `
-              <article class="portfolio-item track-item track-item-scrollable" role="listitem">
-                <div class="portfolio-header">
-                  <h3>${escapeHtml(item.title)}</h3>
-                  <div class="meta-row">
-                    <div class="tags-group">${tags}</div>
-                    <span class="date-text">${formatMonthYear(item.month, item.year)}</span>
-                  </div>
-                </div>
-                <div class="portfolio-media">
-                  ${buildMediaMarkup(item)}
-                </div>
-                <div class="portfolio-body">
-                  <p>${escapeHtml(item.description)}</p>
-                </div>
-              </article>
-            `;
-          })
-          .join("");
-
-        requestAnimationFrame(() => track.updateArrows());
-      }
-
-      fetch("portfolio.json")
-        .then((response) => {
-          if (!response.ok) throw new Error("Failed to fetch portfolio.json");
-          return response.json();
-        })
-        .then((data) => {
-          portfolioData = data.sort((a, b) => (b.year !== a.year ? b.year - a.year : b.month - a.month));
-          const uniqueCategories = [...new Set(portfolioData.flatMap((item) => item.category))].sort();
-
-          new FilterController({
-            container: filterContainer,
-            categories: uniqueCategories,
-            onFilterChange: (selected) => renderPortfolioItems(selected)
-          });
-
-          renderPortfolioItems();
-        })
-        .catch(() => {
-          portfolioContainer.innerHTML = `<p class="status-message error">Unable to load portfolio.</p>`;
-        });
-    });
-  </script>
+  <script type="module" src="js/pages/portfolio.js"></script>
 </body>
 
 </html>
