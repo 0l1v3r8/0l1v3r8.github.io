@@ -286,12 +286,26 @@ class SiteVerificationTests(unittest.TestCase):
                 self.assertNotIn("page-intro", html_text, f"{page} should not render redundant page-intro banner")
                 self.assertEqual(current_links, [page], f"{page} aria-current nav mismatch: {current_links}")
 
-        # Verify dark stage CSS & share service wiring
+        # Verify dark stage CSS, homepage-only share service, and non-sticky monogram swap
         home_css = (ROOT_DIR / "css" / "pages" / "home.css").read_text(encoding="utf-8")
         self.assertIn(".home-body", home_css)
         self.assertIn("--color-home-stage-bg", home_css)
+
+        layout_css = (ROOT_DIR / "css" / "layout.css").read_text(encoding="utf-8")
+        self.assertNotIn(":focus-within", layout_css, "layout.css must not use sticky :focus-within")
+        self.assertIn("@media (hover: hover) and (pointer: fine)", layout_css)
+        self.assertIn(".portrait-wrapper.is-monogram", layout_css)
+
+        home_js = (ROOT_DIR / "js" / "pages" / "home.js").read_text(encoding="utf-8")
+        self.assertIn("is-monogram", home_js)
+        self.assertIn("a, button", home_js)
+
         clipboard_js = (ROOT_DIR / "js" / "components" / "clipboard-toast.js").read_text(encoding="utf-8")
         self.assertIn("shareWebsite", clipboard_js)
+        self.assertIn("SITE_CONFIG.SITE_URL", clipboard_js)
+        self.assertNotIn("window.location.pathname", clipboard_js)
+        self.assertNotIn("document.title", clipboard_js)
+
         shell_js = (ROOT_DIR / "js" / "components" / "site-shell.js").read_text(encoding="utf-8")
         self.assertIn("data-share-site", shell_js)
 

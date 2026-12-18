@@ -63,18 +63,28 @@
   opacity: 0;
 }
 
-.brand-link:hover .portrait-wrapper .portrait-hover,
-.brand-link:focus-visible .portrait-wrapper .portrait-hover,
-.business-card-top:hover .portrait-wrapper .portrait-hover,
-.business-card-top:focus-within .portrait-wrapper .portrait-hover {
+.portrait-wrapper.is-monogram .portrait-hover {
   opacity: 1;
 }
 
-.brand-link:hover .portrait-wrapper .portrait-default,
-.brand-link:focus-visible .portrait-wrapper .portrait-default,
-.business-card-top:hover .portrait-wrapper .portrait-default,
-.business-card-top:focus-within .portrait-wrapper .portrait-default {
+.portrait-wrapper.is-monogram .portrait-default {
   opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .brand-link:hover .portrait-wrapper .portrait-hover,
+  .brand-link:focus-visible .portrait-wrapper .portrait-hover,
+  .business-card .portrait-wrapper:hover .portrait-hover,
+  .business-card .portrait-wrapper:focus-visible .portrait-hover {
+    opacity: 1;
+  }
+
+  .brand-link:hover .portrait-wrapper .portrait-default,
+  .brand-link:focus-visible .portrait-wrapper .portrait-default,
+  .business-card .portrait-wrapper:hover .portrait-default,
+  .business-card .portrait-wrapper:focus-visible .portrait-default {
+    opacity: 0;
+  }
 }
 
 .name-group {

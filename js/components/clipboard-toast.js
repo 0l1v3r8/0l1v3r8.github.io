@@ -93,32 +93,16 @@ export class ClipboardService {
   }
 
   /**
-   * Resolves the cleanest public URL for sharing the current page.
-   *
-   * @returns {string}
-   */
-  resolveShareUrl() {
-    const cleanPath = window.location.pathname.replace(/\/index\.html$/, "/") + window.location.search;
-    const host = window.location.hostname;
-
-    if (host === "oliverbrady.uk" || host.endsWith(".github.io")) {
-      return `${window.location.origin}${cleanPath}`;
-    }
-
-    return new URL(cleanPath, SITE_CONFIG.SITE_URL).href;
-  }
-
-  /**
-   * Shares the website via the Web Share API when supported, or copies the
-   * canonical link to the clipboard and announces the result in the toast.
+   * Shares the canonical homepage via the Web Share API when supported, or
+   * copies the homepage link to the clipboard and shows a toast confirmation.
    *
    * @param {Event} event
    */
   async shareWebsite(event) {
     event.preventDefault();
-    const url = this.resolveShareUrl();
+    const url = SITE_CONFIG.SITE_URL;
     const shareData = {
-      title: document.title || SITE_CONFIG.SITE_TITLE,
+      title: SITE_CONFIG.SITE_TITLE,
       text: SITE_CONFIG.SITE_TAGLINE,
       url
     };
@@ -142,7 +126,7 @@ export class ClipboardService {
 
     const copied = await this.writeToClipboard(url);
     if (copied) {
-      this.showToast("Website link copied to clipboard!");
+      this.showToast("Homepage link copied to clipboard!");
     } else {
       this.showToast(`Link: ${url}`);
     }

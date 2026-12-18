@@ -29,6 +29,7 @@
   appearance: none;
   padding: 0;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
