@@ -1,9 +1,9 @@
 /**
  * Base Document & Typography Rules
  *
- * Establishes box-sizing, natural vertical scrolling, warm ambient background
- * wash, Lato UI typography, Merriweather longform prose styling, accessible
- * focus indicators, and reduced-motion safeguards.
+ * Establishes box-sizing, natural vertical scrolling, a calm neutral canvas,
+ * Lato UI typography, Merriweather longform prose styling, accessible focus
+ * indicators, and reduced-motion safeguards.
  */
 
 *,
@@ -29,10 +29,6 @@ body {
   font-family: var(--font-sans);
   color: var(--color-text-main);
   background-color: var(--color-bg);
-  background-image:
-    radial-gradient(circle at 12% 0%, rgba(191, 229, 239, 0.32) 0%, transparent 42%),
-    radial-gradient(circle at 88% 4%, rgba(191, 214, 161, 0.26) 0%, transparent 40%);
-  background-repeat: no-repeat;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -70,9 +66,9 @@ p {
 /* --- Longform & Formal Prose (Merriweather) --- */
 .prose {
   font-family: var(--font-serif);
-  font-size: clamp(0.92rem, 1.02vw, 1rem);
+  font-size: clamp(0.88rem, 0.96vw, 0.95rem);
   font-weight: 400;
-  line-height: 1.78;
+  line-height: 1.65;
   color: var(--color-text-secondary);
 }
 
@@ -91,7 +87,7 @@ p {
   color: var(--color-surface);
   font-weight: 700;
   font-size: 0.9rem;
-  padding: 0.6rem 1.1rem;
+  padding: 0.55rem 1rem;
   border-radius: var(--radius-pill);
   text-decoration: none;
   box-shadow: var(--shadow-hover);

@@ -1,9 +1,9 @@
 /**
  * Timeline Page Controller
  *
- * Fetches achievement records from CSV, groups events by year and month along
- * a vertical chronological spine, and supports category filtering, Newest/Oldest
- * sort toggling, and quick year jump navigation.
+ * Fetches achievement records from CSV, groups events by year and month into
+ * a compact multi-column rail layout, and supports category filtering,
+ * single-year filtering, and Newest/Oldest sort toggling.
  */
 
 import { SITE_CONFIG } from "../config.js";
@@ -50,12 +50,13 @@ function groupEventsByYearAndMonth(events, sortOrder) {
 }
 
 /**
- * Renders the quick year-jump anchor pills above the timeline stream.
+ * Renders interactive year filter buttons (`All Years` + active dataset years).
  *
  * @param {HTMLElement|null} container
  * @param {number[]} years
+ * @param {number|null} activeYear
  */
-function renderYearJumpBar(container, years) {
+function renderYearFilterBar(container, years, activeYear) {
   if (!container) {
     return;
   }
@@ -65,14 +66,33 @@ function renderYearJumpBar(container, years) {
     return;
   }
 
-  const pills = years
-    .map((year) => `<a href="#year-${year}" class="year-jump-link">${year}</a>`)
+  const allButton = `
+    <button
+      type="button"
+      class="year-pill"
+      data-year="all"
+      aria-pressed="${activeYear === null}"
+    >
+      All Years
+    </button>
+  `;
+
+  const yearButtons = years
+    .map(
+      (year) => `
+        <button
+          type="button"
+          class="year-pill"
+          data-year="${year}"
+          aria-pressed="${activeYear === year}"
+        >
+          ${year}
+        </button>
+      `
+    )
     .join("");
 
-  container.innerHTML = `
-    <span class="year-jump-label">Jump to year:</span>
-    ${pills}
-  `;
+  container.innerHTML = allButton + yearButtons;
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -80,12 +100,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const timelineContainer = document.getElementById("timeline-container");
   const filterContainer = document.getElementById("filter-container");
-  const yearJumpBar = document.getElementById("year-jump-bar");
+  const yearFilterBar = document.getElementById("year-filter-bar");
   const sortToggleBtn = document.getElementById("sort-toggle-btn");
   const resultsCount = document.getElementById("results-count");
 
   let allEvents = [];
   let selectedCategories = [];
+  let selectedYear = null; // null represents "All Years"
   let sortOrder = "desc"; // Default to most recent achievements first
 
   /**
@@ -101,40 +122,51 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   /**
-   * Renders the grouped vertical timeline for the active filters & sort order.
+   * Renders the grouped multi-column timeline for active category, year, and sort filters.
    */
   function renderTimeline() {
-    const filteredEvents =
+    const categoryFiltered =
       selectedCategories.length === 0
         ? allEvents
         : allEvents.filter((event) =>
             event.category.some((cat) => selectedCategories.includes(cat))
           );
 
-    if (resultsCount) {
-      resultsCount.textContent =
-        selectedCategories.length === 0
-          ? `Showing ${filteredEvents.length} milestones`
-          : `Showing ${filteredEvents.length} of ${allEvents.length} milestones`;
+    const availableYears = [
+      ...new Set(categoryFiltered.map((event) => event.year))
+    ].sort((a, b) => (sortOrder === "desc" ? b - a : a - b));
+
+    // Reset stale year filter if switching categories removes that year
+    if (selectedYear !== null && !availableYears.includes(selectedYear)) {
+      selectedYear = null;
     }
 
-    if (filteredEvents.length === 0) {
-      renderYearJumpBar(yearJumpBar, []);
+    renderYearFilterBar(yearFilterBar, availableYears, selectedYear);
+
+    const visibleEvents =
+      selectedYear === null
+        ? categoryFiltered
+        : categoryFiltered.filter((event) => event.year === selectedYear);
+
+    if (resultsCount) {
+      const isFiltered = selectedCategories.length > 0 || selectedYear !== null;
+      resultsCount.textContent = isFiltered
+        ? `Showing ${visibleEvents.length} of ${allEvents.length} milestones`
+        : `Showing ${visibleEvents.length} milestones`;
+    }
+
+    if (visibleEvents.length === 0) {
       timelineContainer.innerHTML = `
         <p class="status-message error">No achievements match the selected filters.</p>
       `;
       return;
     }
 
-    const yearGroups = groupEventsByYearAndMonth(filteredEvents, sortOrder);
-    renderYearJumpBar(
-      yearJumpBar,
-      yearGroups.map((group) => group.year)
-    );
+    const yearGroups = groupEventsByYearAndMonth(visibleEvents, sortOrder);
 
     timelineContainer.innerHTML = yearGroups
       .map((yearGroup) => {
-        const monthNodesMarkup = yearGroup.months
+        const monthCardsMarkup = yearGroup.months
           .map((monthGroup) => {
             const formattedDate = formatMonthYear(monthGroup.month, monthGroup.year);
             const isoDate = formatIsoYearMonth(monthGroup.month, monthGroup.year);
@@ -161,14 +193,13 @@ document.addEventListener("DOMContentLoaded", async () => {
               .join("");
 
             return `
-              <article class="timeline-node" role="listitem">
-                <time class="timeline-date-pill" datetime="${isoDate}">
-                  ${escapeHtml(formattedDate)}
-                </time>
-                <div class="timeline-dot" aria-hidden="true"></div>
-                <div class="timeline-card card">
-                  ${entriesMarkup}
+              <article class="timeline-card card" role="listitem">
+                <div class="timeline-card-meta">
+                  <time class="timeline-date-badge" datetime="${isoDate}">
+                    ${escapeHtml(formattedDate)}
+                  </time>
                 </div>
+                ${entriesMarkup}
               </article>
             `;
           })
@@ -178,12 +209,29 @@ document.addEventListener("DOMContentLoaded", async () => {
           <section class="timeline-year-group" id="year-${yearGroup.year}" aria-labelledby="year-heading-${yearGroup.year}">
             <h2 class="timeline-year-heading" id="year-heading-${yearGroup.year}">${yearGroup.year}</h2>
             <div class="timeline-year-nodes" role="list">
-              ${monthNodesMarkup}
+              ${monthCardsMarkup}
             </div>
           </section>
         `;
       })
       .join("");
+  }
+
+  if (yearFilterBar) {
+    yearFilterBar.addEventListener("click", (event) => {
+      const button = event.target.closest("button.year-pill");
+      if (!button) {
+        return;
+      }
+      const value = button.dataset.year;
+      if (value === "all") {
+        selectedYear = null;
+      } else {
+        const parsedYear = Number.parseInt(value, 10);
+        selectedYear = selectedYear === parsedYear ? null : parsedYear;
+      }
+      renderTimeline();
+    });
   }
 
   if (sortToggleBtn) {

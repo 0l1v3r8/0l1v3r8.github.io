@@ -1,18 +1,18 @@
 /**
  * Shared Site Shell Layout
  *
- * Styles the sticky top header (brand lockup with portrait/logo hover swap,
- * primary pill navigation, social icon links), the centered main content area,
- * and the minimalist footer across every page.
+ * Styles the slim sticky top header on subpages (brand lockup with
+ * portrait/logo hover swap, primary pill navigation, social icon links)
+ * and the centered main content frame.
  */
 
-/* --- Sticky Top Header --- */
+/* --- Slim Sticky Top Header (Subpages) --- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
   width: 100%;
-  background-color: rgba(248, 250, 249, 0.92);
+  background-color: rgba(248, 250, 249, 0.94);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-border);
@@ -22,18 +22,18 @@
   width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0.75rem var(--gutter);
+  padding: 0.48rem var(--gutter);
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 /* --- Brand Identity & Portrait Cross-Fade --- */
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.65rem;
   text-decoration: none;
   color: inherit;
   min-width: 0;
@@ -41,12 +41,11 @@
 
 .portrait-wrapper {
   position: relative;
-  width: 52px;
-  height: 52px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 2.5px solid var(--color-blue-dark);
+  border: 2px solid var(--color-blue-dark);
   background-color: var(--color-surface);
-  box-shadow: 0 3px 10px rgba(26, 86, 104, 0.14);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -66,15 +65,15 @@
 
 .brand-link:hover .portrait-wrapper .portrait-hover,
 .brand-link:focus-visible .portrait-wrapper .portrait-hover,
-.hero-portrait-trigger:hover .portrait-wrapper .portrait-hover,
-.hero-portrait-trigger:focus-within .portrait-wrapper .portrait-hover {
+.home-identity:hover .portrait-wrapper .portrait-hover,
+.home-identity:focus-within .portrait-wrapper .portrait-hover {
   opacity: 1;
 }
 
 .brand-link:hover .portrait-wrapper .portrait-default,
 .brand-link:focus-visible .portrait-wrapper .portrait-default,
-.hero-portrait-trigger:hover .portrait-wrapper .portrait-default,
-.hero-portrait-trigger:focus-within .portrait-wrapper .portrait-default {
+.home-identity:hover .portrait-wrapper .portrait-default,
+.home-identity:focus-within .portrait-wrapper .portrait-default {
   opacity: 0;
 }
 
@@ -85,20 +84,20 @@
 .brand-title {
   display: block;
   font-family: var(--font-sans);
-  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-size: 1.05rem;
   font-weight: 900;
   color: var(--color-blue-dark);
-  line-height: 1.15;
+  line-height: 1.12;
   white-space: nowrap;
 }
 
 .brand-tagline {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--color-text-muted);
   letter-spacing: 0.01em;
-  margin-top: 0.1rem;
+  margin-top: 0.08rem;
   white-space: nowrap;
 }
 
@@ -107,8 +106,8 @@
   justify-self: center;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.3rem;
+  gap: 0.2rem;
+  padding: 0.22rem;
   background-color: var(--color-blue-subtle);
   border: 1px solid rgba(26, 86, 104, 0.14);
   border-radius: var(--radius-pill);
@@ -116,10 +115,10 @@
 
 .primary-nav a {
   text-decoration: none;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--color-blue-dark);
-  padding: 0.42rem 0.95rem;
+  padding: 0.34rem 0.85rem;
   border-radius: var(--radius-pill);
   transition: background-color var(--transition-fast), color var(--transition-fast);
   white-space: nowrap;
@@ -132,14 +131,13 @@
 .primary-nav a[aria-current="page"] {
   background-color: var(--color-blue-dark);
   color: var(--color-surface);
-  box-shadow: 0 2px 6px rgba(26, 86, 104, 0.22);
 }
 
 /* --- Header Social Controls --- */
 .header-socials {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 /* --- Main Content Frame --- */
@@ -148,53 +146,9 @@
   width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: clamp(1.35rem, 3.5vw, 2.5rem) var(--gutter) clamp(2rem, 4vw, 3.5rem);
+  padding: clamp(1rem, 2.2vw, 1.5rem) var(--gutter) clamp(1.25rem, 2.5vw, 2rem);
   display: flex;
   flex-direction: column;
-}
-
-/* --- Page Header Banner (Subpages) --- */
-.page-intro {
-  margin-bottom: clamp(1.25rem, 2.5vw, 1.85rem);
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-border);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-}
-
-.page-intro h1 {
-  font-size: clamp(1.65rem, 3.2vw, 2.2rem);
-  font-weight: 900;
-  color: var(--color-blue-dark);
-}
-
-/* --- Minimalist Footer --- */
-.site-footer {
-  margin-top: auto;
-  border-top: 1px solid var(--color-border);
-  background-color: rgba(255, 255, 255, 0.7);
-}
-
-.footer-inner {
-  width: 100%;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 1.25rem var(--gutter);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-
-.footer-brand {
-  font-weight: 700;
-  color: var(--color-blue-dark);
 }
 
 /* --- Responsive Header Breakpoint (Mobile & Narrow Tablets) --- */
@@ -204,22 +158,22 @@
     grid-template-areas:
       "brand socials"
       "nav nav";
-    gap: 0.65rem;
-    padding: 0.65rem var(--gutter);
+    gap: 0.5rem;
+    padding: 0.5rem var(--gutter);
   }
 
   .brand-link {
     grid-area: brand;
-    gap: 0.6rem;
+    gap: 0.55rem;
   }
 
   .portrait-wrapper {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
   }
 
   .brand-tagline {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
   }
 
   .header-socials {
@@ -233,13 +187,13 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     text-align: center;
-    padding: 0.25rem;
-    gap: 0.2rem;
+    padding: 0.2rem;
+    gap: 0.18rem;
   }
 
   .primary-nav a {
-    padding: 0.45rem 0.25rem;
-    font-size: 0.82rem;
+    padding: 0.38rem 0.2rem;
+    font-size: 0.8rem;
   }
 }
 
@@ -249,7 +203,7 @@
   }
 
   .primary-nav a {
-    font-size: 0.76rem;
-    padding: 0.42rem 0.15rem;
+    font-size: 0.75rem;
+    padding: 0.36rem 0.12rem;
   }
 }

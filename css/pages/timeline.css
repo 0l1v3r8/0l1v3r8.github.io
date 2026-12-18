@@ -1,17 +1,17 @@
 /**
  * Timeline Page Styles
  *
- * Vertical chronological spine grouped by year and month, featuring category
- * filters, Newest/Oldest sort toggle, quick year-jump pills, and Merriweather
- * event descriptions.
+ * Compact multi-column year-grouped layout with interactive category filters,
+ * Newest/Oldest sort toggling, and single-year filtering to minimize vertical
+ * scrolling across all screen sizes.
  */
 
-/* --- Timeline Controls & Year Jump Strip --- */
+/* --- Compact Controls & Interactive Year Filter Strip --- */
 .timeline-controls {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  margin-bottom: 1.75rem;
+  gap: 0.55rem;
+  margin-bottom: 1.1rem;
 }
 
 .timeline-controls-top {
@@ -21,7 +21,7 @@
 .timeline-actions {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
@@ -30,19 +30,18 @@
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   font-family: var(--font-sans);
-  font-size: 0.82rem;
-  font-weight: 900;
-  padding: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.32rem 0.8rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-blue-dark);
   background-color: var(--color-blue-subtle);
   color: var(--color-blue-dark);
   transition:
     background-color var(--transition-fast),
-    color var(--transition-fast),
-    transform var(--transition-fast);
+    color var(--transition-fast);
 }
 
 .sort-toggle-btn:hover {
@@ -50,194 +49,135 @@
   color: var(--color-surface);
 }
 
-.year-jump-bar {
+.year-filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.38rem;
 }
 
-.year-jump-label {
-  font-size: 0.8rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-text-muted);
-  margin-right: 0.25rem;
-}
-
-.year-jump-link {
-  text-decoration: none;
-  font-size: 0.8rem;
-  font-weight: 900;
-  color: var(--color-green-dark);
-  background-color: var(--color-green-subtle);
-  border: 1px solid var(--color-green-light);
+.year-pill {
+  appearance: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
   padding: 0.24rem 0.7rem;
   border-radius: var(--radius-pill);
+  border: 1px solid var(--color-green-light);
+  background-color: var(--color-surface);
+  color: var(--color-green-dark);
   transition:
     background-color var(--transition-fast),
     color var(--transition-fast),
     border-color var(--transition-fast);
+  white-space: nowrap;
 }
 
-.year-jump-link:hover,
-.year-jump-link:focus-visible {
+.year-pill:hover {
+  background-color: var(--color-green-subtle);
+  border-color: var(--color-green-dark);
+}
+
+.year-pill[aria-pressed="true"] {
   background-color: var(--color-green-dark);
   border-color: var(--color-green-dark);
   color: var(--color-surface);
 }
 
-/* --- Vertical Chronological Stream --- */
+/* --- Multi-Column Year Rail --- */
 .timeline-stream {
-  max-width: 920px;
   width: 100%;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-
-.timeline-year-group {
-  scroll-margin-top: 7.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-.timeline-year-heading {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  font-size: 1.15rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  color: var(--color-surface);
-  background-color: var(--color-blue-dark);
-  padding: 0.35rem 1rem;
-  border-radius: var(--radius-pill);
-  box-shadow: 0 3px 10px rgba(26, 86, 104, 0.16);
-}
-
-.timeline-year-nodes {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
-/* --- Individual Month Node Row --- */
-.timeline-node {
-  position: relative;
+.timeline-year-group {
   display: grid;
-  grid-template-columns: 126px 28px 1fr;
+  grid-template-columns: 64px 1fr;
+  gap: 0.85rem;
   align-items: start;
-  gap: 0 0.75rem;
 }
 
-/* Vertical spine passing behind node markers */
-.timeline-node::before {
-  content: '';
-  position: absolute;
-  left: calc(126px + 0.75rem + 12.5px);
-  top: -0.75rem;
-  bottom: -1.25rem;
-  width: 3px;
-  background-color: var(--color-blue-light);
-  border-radius: 2px;
-}
-
-.timeline-node:only-child::before {
-  display: none;
-}
-
-.timeline-node:first-child::before {
-  top: 1.1rem;
-}
-
-.timeline-node:last-child::before {
-  bottom: auto;
-  height: 2.05rem;
-}
-
-.timeline-date-pill {
-  justify-self: end;
-  margin-top: 0.55rem;
-  background-color: var(--color-surface);
-  color: var(--color-blue-dark);
-  border: 2px solid var(--color-blue-dark);
-  padding: 0.22rem 0.75rem;
+.timeline-year-heading {
+  position: sticky;
+  top: 4.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: var(--color-surface);
+  background-color: var(--color-blue-dark);
+  padding: 0.28rem 0.7rem;
   border-radius: var(--radius-pill);
-  font-size: 0.76rem;
+}
+
+.timeline-year-nodes {
+  border-left: 2px solid var(--color-blue-light);
+  padding-left: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+/* --- Compact Month Card --- */
+.timeline-card {
+  padding: 0.85rem 1rem;
+  border-top: 3px solid var(--color-blue-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.timeline-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.timeline-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.timeline-date-badge {
+  font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  white-space: nowrap;
-  box-shadow: var(--shadow-card);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.timeline-dot {
-  position: relative;
-  z-index: 2;
-  justify-self: center;
-  margin-top: 0.78rem;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background-color: var(--color-blue-light);
-  border: 3.5px solid var(--color-blue-dark);
-  box-shadow: 0 0 0 4px var(--color-bg);
-  transition: transform var(--transition-fast), background-color var(--transition-fast);
-}
-
-.timeline-node:hover .timeline-dot {
-  transform: scale(1.2);
-  background-color: var(--color-surface);
-}
-
-.timeline-node:hover .timeline-date-pill {
-  background-color: var(--color-green-dark);
-  border-color: var(--color-green-dark);
-  color: var(--color-surface);
-}
-
-/* --- Event Card --- */
-.timeline-card {
-  padding: clamp(1.05rem, 2.5vw, 1.45rem);
-  border-top: 4px solid var(--color-blue-dark);
-  border-bottom: 3px solid var(--color-green-dark);
-}
-
-.timeline-node:hover .timeline-card {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-hover);
+  color: var(--color-blue-dark);
+  background-color: var(--color-blue-subtle);
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-pill);
 }
 
 .timeline-event-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.38rem;
 }
 
 .timeline-event-entry + .timeline-event-entry {
-  margin-top: 1.15rem;
-  padding-top: 1.15rem;
-  border-top: 2px dashed var(--color-blue-light);
+  margin-top: 0.25rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--color-blue-light);
 }
 
-.timeline-card h2,
 .timeline-card h3 {
-  font-size: clamp(1.05rem, 1.9vw, 1.24rem);
+  font-size: 0.95rem;
   font-weight: 900;
   color: var(--color-blue-dark);
-  line-height: 1.32;
+  line-height: 1.3;
 }
 
 .timeline-card h3 a {
   color: inherit;
   text-decoration: none;
-  border-bottom: 2px solid var(--color-blue-light);
+  border-bottom: 1.5px solid var(--color-blue-light);
   transition: color var(--transition-fast), border-color var(--transition-fast);
 }
 
@@ -247,50 +187,26 @@
   border-bottom-color: var(--color-red-dark);
 }
 
-/* --- Mobile Compact Timeline Rail (< 700px) --- */
-@media (max-width: 700px) {
+.timeline-card .prose {
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+/* --- Mobile Breakpoint (< 680px) --- */
+@media (max-width: 680px) {
   .timeline-year-group {
-    scroll-margin-top: 9.25rem;
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
   }
 
-  .timeline-node {
-    grid-template-columns: 20px 1fr;
-    grid-template-rows: auto auto;
-    gap: 0.45rem 0.65rem;
-  }
-
-  .timeline-node::before {
-    left: 8.5px;
-    top: -0.75rem;
-    bottom: -1.25rem;
-  }
-
-  .timeline-node:first-child::before {
-    top: 0.9rem;
-  }
-
-  .timeline-node:last-child::before {
-    height: 1.6rem;
-  }
-
-  .timeline-dot {
-    grid-column: 1;
-    grid-row: 1;
-    margin-top: 0.38rem;
-    width: 14px;
-    height: 14px;
-    border-width: 3px;
-  }
-
-  .timeline-date-pill {
-    grid-column: 2;
-    grid-row: 1;
+  .timeline-year-heading {
+    position: static;
     justify-self: start;
-    margin-top: 0;
   }
 
-  .timeline-card {
-    grid-column: 2;
-    grid-row: 2;
+  .timeline-year-nodes {
+    border-left: 0;
+    padding-left: 0;
+    gap: 0.65rem;
   }
 }
