@@ -72,16 +72,16 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .brand-link:hover .portrait-wrapper .portrait-hover,
+  .site-header:hover .portrait-wrapper .portrait-hover,
   .brand-link:focus-visible .portrait-wrapper .portrait-hover,
-  .business-card .portrait-wrapper:hover .portrait-hover,
+  .business-card:hover .portrait-wrapper .portrait-hover,
   .business-card .portrait-wrapper:focus-visible .portrait-hover {
     opacity: 1;
   }
 
-  .brand-link:hover .portrait-wrapper .portrait-default,
+  .site-header:hover .portrait-wrapper .portrait-default,
   .brand-link:focus-visible .portrait-wrapper .portrait-default,
-  .business-card .portrait-wrapper:hover .portrait-default,
+  .business-card:hover .portrait-wrapper .portrait-default,
   .business-card .portrait-wrapper:focus-visible .portrait-default {
     opacity: 0;
   }

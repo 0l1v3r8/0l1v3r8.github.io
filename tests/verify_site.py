@@ -294,6 +294,8 @@ class SiteVerificationTests(unittest.TestCase):
         layout_css = (ROOT_DIR / "css" / "layout.css").read_text(encoding="utf-8")
         self.assertNotIn(":focus-within", layout_css, "layout.css must not use sticky :focus-within")
         self.assertIn("@media (hover: hover) and (pointer: fine)", layout_css)
+        self.assertIn(".site-header:hover .portrait-wrapper", layout_css)
+        self.assertIn(".business-card:hover .portrait-wrapper", layout_css)
         self.assertIn(".portrait-wrapper.is-monogram", layout_css)
 
         home_js = (ROOT_DIR / "js" / "pages" / "home.js").read_text(encoding="utf-8")
