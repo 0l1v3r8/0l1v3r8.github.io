@@ -1,9 +1,9 @@
 /**
  * Timeline Page Controller
  *
- * Fetches achievement records from CSV, groups events by year and month into
- * a compact multi-column rail layout, and supports category filtering,
- * single-year filtering, and Newest/Oldest sort toggling.
+ * Fetches achievement records from CSV, renders a continuous vertical timeline
+ * grouped by year with collapsed-by-default milestone rows, and supports
+ * category filtering, single/all expand-collapse, and Newest/Oldest sorting.
  */
 
 import { SITE_CONFIG } from "../config.js";
@@ -17,82 +17,36 @@ import { CategoryFilter } from "../components/category-filter.js";
 import { initSiteShell } from "../components/site-shell.js";
 
 /**
- * Groups chronologically sorted events into nested Year -> Month buckets.
+ * Sorts events by year/month and groups them into sequential year sections.
  *
  * @param {Array} events
  * @param {"desc"|"asc"} sortOrder
- * @returns {Array<{ year: number, months: Array<{ month: number, year: number, items: Array }> }>}
+ * @returns {Array<{ year: number, events: Array }>}
  */
-function groupEventsByYearAndMonth(events, sortOrder) {
+function groupEventsByYear(events, sortOrder) {
   const sorted = [...events].sort((a, b) => {
-    const diff = a.year !== b.year ? a.year - b.year : a.month - b.month;
-    return sortOrder === "desc" ? -diff : diff;
+    const yearDiff = a.year - b.year;
+    if (yearDiff !== 0) {
+      return sortOrder === "desc" ? -yearDiff : yearDiff;
+    }
+    const monthDiff = a.month - b.month;
+    if (monthDiff !== 0) {
+      return sortOrder === "desc" ? -monthDiff : monthDiff;
+    }
+    return sortOrder === "desc" ? b.id - a.id : a.id - b.id;
   });
 
   const yearGroups = [];
   for (const event of sorted) {
     let yearGroup = yearGroups[yearGroups.length - 1];
     if (!yearGroup || yearGroup.year !== event.year) {
-      yearGroup = { year: event.year, months: [] };
+      yearGroup = { year: event.year, events: [] };
       yearGroups.push(yearGroup);
     }
-
-    let monthGroup = yearGroup.months[yearGroup.months.length - 1];
-    if (!monthGroup || monthGroup.month !== event.month) {
-      monthGroup = { month: event.month, year: event.year, items: [] };
-      yearGroup.months.push(monthGroup);
-    }
-
-    monthGroup.items.push(event);
+    yearGroup.events.push(event);
   }
 
   return yearGroups;
-}
-
-/**
- * Renders interactive year filter buttons (`All Years` + active dataset years).
- *
- * @param {HTMLElement|null} container
- * @param {number[]} years
- * @param {number|null} activeYear
- */
-function renderYearFilterBar(container, years, activeYear) {
-  if (!container) {
-    return;
-  }
-
-  if (years.length === 0) {
-    container.innerHTML = "";
-    return;
-  }
-
-  const allButton = `
-    <button
-      type="button"
-      class="year-pill"
-      data-year="all"
-      aria-pressed="${activeYear === null}"
-    >
-      All Years
-    </button>
-  `;
-
-  const yearButtons = years
-    .map(
-      (year) => `
-        <button
-          type="button"
-          class="year-pill"
-          data-year="${year}"
-          aria-pressed="${activeYear === year}"
-        >
-          ${year}
-        </button>
-      `
-    )
-    .join("");
-
-  container.innerHTML = allButton + yearButtons;
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -100,137 +54,208 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const timelineContainer = document.getElementById("timeline-container");
   const filterContainer = document.getElementById("filter-container");
-  const yearFilterBar = document.getElementById("year-filter-bar");
+  const expandToggleBtn = document.getElementById("expand-toggle-btn");
   const sortToggleBtn = document.getElementById("sort-toggle-btn");
-  const resultsCount = document.getElementById("results-count");
 
   let allEvents = [];
+  let visibleEvents = [];
   let selectedCategories = [];
-  let selectedYear = null; // null represents "All Years"
-  let sortOrder = "desc"; // Default to most recent achievements first
+  let sortOrder = "desc"; // Default to most recent milestones first
+  const expandedIds = new Set();
 
   /**
-   * Updates the sort toggle label and `aria-pressed` state.
+   * Synchronizes the sort toggle button text and `aria-pressed` state.
    */
   function syncSortButton() {
     if (!sortToggleBtn) {
       return;
     }
     const isNewestFirst = sortOrder === "desc";
-    sortToggleBtn.textContent = isNewestFirst ? "Newest First ↓" : "Oldest First ↑";
+    sortToggleBtn.textContent = isNewestFirst ? "Newest ↓" : "Oldest ↑";
     sortToggleBtn.setAttribute("aria-pressed", String(!isNewestFirst));
   }
 
   /**
-   * Renders the grouped multi-column timeline for active category, year, and sort filters.
+   * Synchronizes the Expand/Collapse All button state against visible events.
+   */
+  function syncExpandAllButton() {
+    if (!expandToggleBtn) {
+      return;
+    }
+    if (visibleEvents.length === 0) {
+      expandToggleBtn.disabled = true;
+      expandToggleBtn.textContent = "Expand All";
+      expandToggleBtn.setAttribute("aria-pressed", "false");
+      return;
+    }
+
+    expandToggleBtn.disabled = false;
+    const allOpen = visibleEvents.every((event) => expandedIds.has(event.id));
+    expandToggleBtn.textContent = allOpen ? "Collapse All" : "Expand All";
+    expandToggleBtn.setAttribute("aria-pressed", String(allOpen));
+  }
+
+  /**
+   * Applies open/closed state directly to a rendered `.timeline-row` element.
+   *
+   * @param {HTMLElement} row
+   * @param {boolean} isOpen
+   */
+  function setRowExpanded(row, isOpen) {
+    const toggleBtn = row.querySelector(".timeline-toggle");
+    const panel = row.querySelector(".timeline-details");
+    row.classList.toggle("is-open", isOpen);
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-expanded", String(isOpen));
+    }
+    if (panel) {
+      panel.hidden = !isOpen;
+    }
+  }
+
+  /**
+   * Renders the vertical timeline stream for the active filters and sort order.
    */
   function renderTimeline() {
-    const categoryFiltered =
+    visibleEvents =
       selectedCategories.length === 0
         ? allEvents
         : allEvents.filter((event) =>
             event.category.some((cat) => selectedCategories.includes(cat))
           );
 
-    const availableYears = [
-      ...new Set(categoryFiltered.map((event) => event.year))
-    ].sort((a, b) => (sortOrder === "desc" ? b - a : a - b));
-
-    // Reset stale year filter if switching categories removes that year
-    if (selectedYear !== null && !availableYears.includes(selectedYear)) {
-      selectedYear = null;
-    }
-
-    renderYearFilterBar(yearFilterBar, availableYears, selectedYear);
-
-    const visibleEvents =
-      selectedYear === null
-        ? categoryFiltered
-        : categoryFiltered.filter((event) => event.year === selectedYear);
-
-    if (resultsCount) {
-      const isFiltered = selectedCategories.length > 0 || selectedYear !== null;
-      resultsCount.textContent = isFiltered
-        ? `Showing ${visibleEvents.length} of ${allEvents.length} milestones`
-        : `Showing ${visibleEvents.length} milestones`;
-    }
-
     if (visibleEvents.length === 0) {
+      syncExpandAllButton();
       timelineContainer.innerHTML = `
         <p class="status-message error">No achievements match the selected filters.</p>
       `;
       return;
     }
 
-    const yearGroups = groupEventsByYearAndMonth(visibleEvents, sortOrder);
+    const yearGroups = groupEventsByYear(visibleEvents, sortOrder);
 
     timelineContainer.innerHTML = yearGroups
       .map((yearGroup) => {
-        const monthCardsMarkup = yearGroup.months
-          .map((monthGroup) => {
-            const formattedDate = formatMonthYear(monthGroup.month, monthGroup.year);
-            const isoDate = formatIsoYearMonth(monthGroup.month, monthGroup.year);
+        let previousMonth = null;
 
-            const entriesMarkup = monthGroup.items
-              .map((item) => {
-                const titleText = escapeHtml(item.event);
-                const titleMarkup = item.link
-                  ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${titleText} ↗</a>`
-                  : titleText;
+        const rowsMarkup = yearGroup.events
+          .map((event) => {
+            const isRepeatedMonth = event.month === previousMonth;
+            previousMonth = event.month;
 
-                const tagsMarkup = item.category
-                  .map((cat) => `<span class="tag">${escapeHtml(cat)}</span>`)
-                  .join("");
+            const isOpen = expandedIds.has(event.id);
+            const formattedDate = formatMonthYear(event.month, event.year);
+            const isoDate = formatIsoYearMonth(event.month, event.year);
 
-                return `
-                  <div class="timeline-event-entry">
-                    <h3>${titleMarkup}</h3>
-                    <div class="tags-group">${tagsMarkup}</div>
-                    <p class="prose">${escapeHtml(item.description)}</p>
-                  </div>
-                `;
-              })
+            const tagsMarkup = event.category
+              .map(
+                (cat) =>
+                  `<span class="tag" data-cat="${escapeHtml(cat.toLowerCase())}">${escapeHtml(cat)}</span>`
+              )
               .join("");
 
+            const linkMarkup = event.link
+              ? `<a href="${escapeHtml(event.link)}" target="_blank" rel="noopener noreferrer" class="timeline-ext-link">View link ↗</a>`
+              : "";
+
             return `
-              <article class="timeline-card card" role="listitem">
-                <div class="timeline-card-meta">
-                  <time class="timeline-date-badge" datetime="${isoDate}">
-                    ${escapeHtml(formattedDate)}
-                  </time>
+              <article class="timeline-row ${isOpen ? "is-open" : ""}" data-event-id="${event.id}" role="listitem">
+                <time class="timeline-row-date ${isRepeatedMonth ? "is-repeated-month" : ""}" datetime="${isoDate}">
+                  ${escapeHtml(formattedDate)}
+                </time>
+                <span class="timeline-row-dot" aria-hidden="true"></span>
+                <div class="timeline-entry">
+                  <button
+                    type="button"
+                    class="timeline-toggle"
+                    aria-expanded="${isOpen}"
+                    aria-controls="timeline-panel-${event.id}"
+                  >
+                    <span class="timeline-entry-heading">
+                      <span class="timeline-mobile-date">${escapeHtml(formattedDate)}</span>
+                      <span class="timeline-entry-title">${escapeHtml(event.event)}</span>
+                    </span>
+                    <span class="timeline-entry-meta">
+                      <span class="tags-group">${tagsMarkup}</span>
+                      <svg class="timeline-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </span>
+                  </button>
+                  <div class="timeline-details" id="timeline-panel-${event.id}" ${isOpen ? "" : "hidden"}>
+                    <p class="prose">${escapeHtml(event.description)}</p>
+                    ${linkMarkup}
+                  </div>
                 </div>
-                ${entriesMarkup}
               </article>
             `;
           })
           .join("");
 
         return `
-          <section class="timeline-year-group" id="year-${yearGroup.year}" aria-labelledby="year-heading-${yearGroup.year}">
-            <h2 class="timeline-year-heading" id="year-heading-${yearGroup.year}">${yearGroup.year}</h2>
-            <div class="timeline-year-nodes" role="list">
-              ${monthCardsMarkup}
+          <section class="timeline-year-section" aria-labelledby="year-heading-${yearGroup.year}">
+            <div class="timeline-year-row">
+              <h2 class="timeline-year-label" id="year-heading-${yearGroup.year}">${yearGroup.year}</h2>
+              <span class="timeline-year-dot" aria-hidden="true"></span>
+              <span class="timeline-year-rule" aria-hidden="true"></span>
+            </div>
+            <div class="timeline-list" role="list">
+              ${rowsMarkup}
             </div>
           </section>
         `;
       })
       .join("");
+
+    syncExpandAllButton();
   }
 
-  if (yearFilterBar) {
-    yearFilterBar.addEventListener("click", (event) => {
-      const button = event.target.closest("button.year-pill");
-      if (!button) {
+  // Event delegation for individual milestone expand/collapse toggles
+  timelineContainer.addEventListener("click", (event) => {
+    const toggleBtn = event.target.closest("button.timeline-toggle");
+    if (!toggleBtn) {
+      return;
+    }
+
+    const row = toggleBtn.closest(".timeline-row");
+    if (!row) {
+      return;
+    }
+
+    const eventId = Number.parseInt(row.dataset.eventId, 10);
+    const willOpen = !expandedIds.has(eventId);
+
+    if (willOpen) {
+      expandedIds.add(eventId);
+    } else {
+      expandedIds.delete(eventId);
+    }
+
+    setRowExpanded(row, willOpen);
+    syncExpandAllButton();
+  });
+
+  if (expandToggleBtn) {
+    expandToggleBtn.addEventListener("click", () => {
+      if (visibleEvents.length === 0) {
         return;
       }
-      const value = button.dataset.year;
-      if (value === "all") {
-        selectedYear = null;
-      } else {
-        const parsedYear = Number.parseInt(value, 10);
-        selectedYear = selectedYear === parsedYear ? null : parsedYear;
+      const allOpen = visibleEvents.every((event) => expandedIds.has(event.id));
+
+      for (const event of visibleEvents) {
+        if (allOpen) {
+          expandedIds.delete(event.id);
+        } else {
+          expandedIds.add(event.id);
+        }
       }
-      renderTimeline();
+
+      timelineContainer.querySelectorAll(".timeline-row").forEach((row) => {
+        const id = Number.parseInt(row.dataset.eventId, 10);
+        setRowExpanded(row, expandedIds.has(id));
+      });
+
+      syncExpandAllButton();
     });
   }
 
@@ -249,7 +274,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       throw new Error(`HTTP ${response.status}`);
     }
     const csvText = await response.text();
-    allEvents = parseAchievementsCsv(csvText);
+    allEvents = parseAchievementsCsv(csvText).map((record, index) => ({
+      ...record,
+      id: index
+    }));
 
     const uniqueCategories = [
       ...new Set(allEvents.flatMap((event) => event.category))
@@ -267,8 +295,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     renderTimeline();
   } catch {
-    if (resultsCount) {
-      resultsCount.textContent = "";
+    if (expandToggleBtn) {
+      expandToggleBtn.disabled = true;
     }
     timelineContainer.innerHTML = `
       <p class="status-message error">Unable to load timeline achievements.</p>

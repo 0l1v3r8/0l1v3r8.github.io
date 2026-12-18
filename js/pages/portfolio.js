@@ -130,7 +130,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const portfolioContainer = document.getElementById("portfolio-container");
   const filterContainer = document.getElementById("filter-container");
-  const resultsCount = document.getElementById("results-count");
+  const DESCRIPTION_CLAMP_THRESHOLD = 110;
 
   let portfolioData = [];
 
@@ -147,13 +147,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             item.category.some((cat) => selectedCategories.includes(cat))
           );
 
-    if (resultsCount) {
-      resultsCount.textContent =
-        selectedCategories.length === 0
-          ? `Showing ${filtered.length} ${filtered.length === 1 ? "item" : "items"}`
-          : `Showing ${filtered.length} of ${portfolioData.length} items`;
-    }
-
     if (filtered.length === 0) {
       portfolioContainer.innerHTML = `
         <p class="status-message error">No items match the selected filters.</p>
@@ -162,11 +155,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     portfolioContainer.innerHTML = filtered
-      .map((item) => {
+      .map((item, idx) => {
         const tags = item.category
-          .map((cat) => `<span class="tag">${escapeHtml(cat)}</span>`)
+          .map(
+            (cat) =>
+              `<span class="tag" data-cat="${escapeHtml(cat.toLowerCase())}">${escapeHtml(cat)}</span>`
+          )
           .join("");
         const formattedDate = formatMonthYear(item.month, item.year);
+        const descriptionText = item.description || "";
+        const isLong = descriptionText.length > DESCRIPTION_CLAMP_THRESHOLD;
+        const descId = `portfolio-desc-${idx}`;
 
         return `
           <article class="portfolio-card card" role="listitem">
@@ -181,7 +180,12 @@ document.addEventListener("DOMContentLoaded", async () => {
               </div>
             </div>
             <div class="portfolio-body">
-              <p class="prose">${escapeHtml(item.description)}</p>
+              <p class="prose${isLong ? " is-clamped" : ""}" id="${descId}">${escapeHtml(descriptionText)}</p>
+              ${
+                isLong
+                  ? `<button type="button" class="read-more-btn" aria-expanded="false" aria-controls="${descId}">Read more</button>`
+                  : ""
+              }
             </div>
           </article>
         `;
@@ -190,6 +194,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     attachMediaFallbacks(portfolioContainer);
   }
+
+  // Toggle clamped descriptions without re-rendering cards
+  portfolioContainer.addEventListener("click", (event) => {
+    const btn = event.target.closest("button.read-more-btn");
+    if (!btn) {
+      return;
+    }
+    const targetId = btn.getAttribute("aria-controls");
+    const desc = targetId ? document.getElementById(targetId) : null;
+    if (!desc) {
+      return;
+    }
+    const isExpanded = btn.getAttribute("aria-expanded") === "true";
+    desc.classList.toggle("is-clamped", isExpanded);
+    btn.setAttribute("aria-expanded", String(!isExpanded));
+    btn.textContent = isExpanded ? "Read more" : "Show less";
+  });
 
   try {
     const response = await fetch(SITE_CONFIG.DATA_PATHS.portfolio);
@@ -217,9 +238,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     renderPortfolioItems(initialSelected);
   } catch {
-    if (resultsCount) {
-      resultsCount.textContent = "";
-    }
     portfolioContainer.innerHTML = `
       <p class="status-message error">Unable to load portfolio.</p>
     `;

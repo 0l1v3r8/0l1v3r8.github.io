@@ -65,15 +65,15 @@
 
 .brand-link:hover .portrait-wrapper .portrait-hover,
 .brand-link:focus-visible .portrait-wrapper .portrait-hover,
-.home-identity:hover .portrait-wrapper .portrait-hover,
-.home-identity:focus-within .portrait-wrapper .portrait-hover {
+.business-card-top:hover .portrait-wrapper .portrait-hover,
+.business-card-top:focus-within .portrait-wrapper .portrait-hover {
   opacity: 1;
 }
 
 .brand-link:hover .portrait-wrapper .portrait-default,
 .brand-link:focus-visible .portrait-wrapper .portrait-default,
-.home-identity:hover .portrait-wrapper .portrait-default,
-.home-identity:focus-within .portrait-wrapper .portrait-default {
+.business-card-top:hover .portrait-wrapper .portrait-default,
+.business-card-top:focus-within .portrait-wrapper .portrait-default {
   opacity: 0;
 }
 

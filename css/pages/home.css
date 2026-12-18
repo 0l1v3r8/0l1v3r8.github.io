@@ -1,152 +1,127 @@
 /**
  * Home Page Styles
  *
- * Taskbar-free minimalist landing stage centered within the viewport so
- * portrait identity, social links, and the 3 section cards fit cleanly on
- * a single screen without scrolling.
+ * Minimalist virtual business card centered within the viewport, sharing the
+ * exact surface, border, typography, and pill navigation aesthetic of the
+ * subpages for a cohesive desktop and mobile experience.
  */
 
 .home-stage {
   min-height: 100dvh;
   width: 100%;
-  max-width: 780px;
-  margin: 0 auto;
-  padding: clamp(1.25rem, 3vw, 2rem);
+  padding: 1.25rem;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(1.5rem, 3.5vh, 2.25rem);
 }
 
-/* --- Unboxed Identity Lockup --- */
-.home-identity {
+/* --- Virtual Business Card --- */
+.business-card {
+  width: min(100%, 480px);
+  padding: clamp(1.5rem, 4vw, 2.1rem);
+  border-top: 3px solid var(--color-blue-dark);
+  box-shadow: 0 10px 30px rgba(26, 86, 104, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03);
   display: flex;
   flex-direction: column;
+  gap: 1.4rem;
+}
+
+.business-card-top {
+  display: flex;
   align-items: center;
-  text-align: center;
-  gap: 0.75rem;
+  gap: 1.25rem;
+  text-align: left;
 }
 
-.home-identity .portrait-wrapper {
-  width: clamp(84px, 12vmin, 108px);
-  height: clamp(84px, 12vmin, 108px);
+.business-card-top .portrait-wrapper {
+  width: 82px;
+  height: 82px;
   border-width: 2.5px;
-  box-shadow: 0 4px 14px rgba(26, 86, 104, 0.14);
+  box-shadow: 0 4px 12px rgba(26, 86, 104, 0.14);
 }
 
-.home-identity h1 {
-  font-size: clamp(1.75rem, 4vw, 2.4rem);
+.business-card-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.business-card h1 {
+  font-size: clamp(1.45rem, 3.2vw, 1.75rem);
   font-weight: 900;
   color: var(--color-blue-dark);
+  line-height: 1.15;
 }
 
-.hero-tagline {
-  font-size: clamp(0.9rem, 1.5vw, 1.04rem);
+.business-card-tagline {
+  font-size: 0.86rem;
   font-weight: 700;
-  color: var(--color-green-dark);
-  letter-spacing: 0.03em;
-  margin-top: 0.2rem;
+  color: var(--color-text-muted);
+  letter-spacing: 0.015em;
 }
 
-/* --- Minimalist 3-Card Navigation Hub --- */
-.home-nav-grid {
-  width: 100%;
+.business-card-identity .social-links {
+  margin-top: 0.4rem;
+}
+
+/* --- Minimalist Text Navigation Strip --- */
+.business-card-links {
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--color-border);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  gap: 0.55rem;
 }
 
-.home-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.85rem;
-  padding: 1.25rem 1.35rem;
-  min-height: 118px;
-  text-decoration: none;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-top: 3px solid var(--color-green-dark);
-  border-radius: var(--radius-md);
-  color: var(--color-green-dark);
-  box-shadow: var(--shadow-card);
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.home-card-icon {
+.business-card-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-green-subtle);
-  color: var(--color-green-dark);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  min-height: 42px;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-blue-subtle);
+  border: 1px solid rgba(26, 86, 104, 0.14);
+  color: var(--color-blue-dark);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
-.home-card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+.business-card-link:hover,
+.business-card-link:focus-visible {
+  background-color: var(--color-blue-dark);
+  border-color: var(--color-blue-dark);
+  color: var(--color-surface);
+  transform: translateY(-1px);
 }
 
-.home-card-title {
-  font-size: clamp(1.1rem, 2vw, 1.3rem);
-  font-weight: 900;
-}
-
-.home-card-arrow {
-  font-size: 1.1rem;
-  font-weight: 900;
-  transition: transform var(--transition-fast);
-}
-
-.home-card:hover,
-.home-card:focus-visible {
-  transform: translateY(-2px);
-  border-color: var(--color-red-light);
-  border-top-color: var(--color-red-dark);
-  color: var(--color-red-dark);
-  box-shadow: var(--shadow-hover);
-}
-
-.home-card:hover .home-card-icon,
-.home-card:focus-visible .home-card-icon {
-  background-color: var(--color-red-subtle);
-  color: var(--color-red-dark);
-}
-
-.home-card:hover .home-card-arrow,
-.home-card:focus-visible .home-card-arrow {
-  transform: translateX(4px);
-}
-
-@media (max-width: 640px) {
-  .home-stage {
-    gap: 1.35rem;
-    padding: 1rem;
+/* --- Narrow Mobile Adjustments --- */
+@media (max-width: 439px) {
+  .business-card-top {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.85rem;
   }
 
-  .home-nav-grid {
-    grid-template-columns: 1fr;
-    gap: 0.7rem;
+  .business-card-top .portrait-wrapper {
+    width: 76px;
+    height: 76px;
   }
 
-  .home-card {
-    min-height: 72px;
-    padding: 0.9rem 1.15rem;
-    flex-direction: row;
+  .business-card-identity {
     align-items: center;
   }
+}
 
-  .home-card-footer {
-    flex: 1;
+@media (max-width: 339px) {
+  .business-card-links {
+    grid-template-columns: 1fr;
   }
 }

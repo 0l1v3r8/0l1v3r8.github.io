@@ -64,18 +64,16 @@
   <main id="main-content" class="site-main">
     <h1 class="sr-only">Timeline</h1>
 
-    <div class="timeline-controls">
-      <div class="controls-bar timeline-controls-top">
-        <div class="filter-toolbar" id="filter-container" role="group" aria-label="Timeline Category Filters"></div>
-        <div class="timeline-actions">
-          <span id="results-count" class="results-count" aria-live="polite"></span>
-          <button type="button" id="sort-toggle-btn" class="sort-toggle-btn" aria-pressed="false">
-            Newest First ↓
-          </button>
-        </div>
+    <div class="timeline-controls controls-bar">
+      <div class="filter-toolbar" id="filter-container" role="group" aria-label="Timeline Category Filters"></div>
+      <div class="timeline-actions">
+        <button type="button" id="expand-toggle-btn" class="utility-pill-btn" aria-pressed="false">
+          Expand All
+        </button>
+        <button type="button" id="sort-toggle-btn" class="utility-pill-btn" aria-pressed="false">
+          Newest ↓
+        </button>
       </div>
-
-      <div id="year-filter-bar" class="year-filter-bar" role="group" aria-label="Filter by Year"></div>
     </div>
 
     <div class="timeline-stream" id="timeline-container">

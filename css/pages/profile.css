@@ -36,7 +36,34 @@
 
 .profile-card--pillar {
   grid-column: span 4;
-  border-top: 3px solid var(--color-green-dark);
+  border-top: 3px solid var(--color-blue-dark);
+}
+
+.profile-card--academic {
+  border-top-color: var(--color-blue-dark);
+}
+
+.profile-card--academic h3,
+.profile-card--academic .funnel-arrow {
+  color: var(--color-blue-dark);
+}
+
+.profile-card--athletic {
+  border-top-color: var(--color-green-dark);
+}
+
+.profile-card--athletic h3,
+.profile-card--athletic .funnel-arrow {
+  color: var(--color-green-dark);
+}
+
+.profile-card--artistic {
+  border-top-color: var(--color-red-dark);
+}
+
+.profile-card--artistic h3,
+.profile-card--artistic .funnel-arrow {
+  color: var(--color-red-dark);
 }
 
 .profile-card--contact {
@@ -119,14 +146,8 @@
 .profile-card--pillar:hover,
 .profile-card--pillar:focus-visible {
   transform: translateY(-2px);
-  border-color: var(--color-red-light);
-  border-top-color: var(--color-red-dark);
+  border-color: var(--color-border-strong);
   box-shadow: var(--shadow-hover);
-}
-
-.profile-card--pillar:hover h3,
-.profile-card--pillar:focus-visible h3 {
-  color: var(--color-red-dark);
 }
 
 .funnel-arrow {
@@ -134,7 +155,7 @@
   padding-top: 0.4rem;
   font-weight: 900;
   font-size: 0.86rem;
-  color: var(--color-red-dark);
+  color: var(--color-blue-dark);
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
