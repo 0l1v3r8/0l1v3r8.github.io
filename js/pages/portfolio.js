@@ -1,0 +1,227 @@
+/**
+ * Portfolio Page Controller
+ *
+ * Loads portfolio entries from JSON, provides multi-category filtering with
+ * optional `?category=` URL pre-selection, and attaches graceful SVG fallback
+ * frames whenever local placeholder image or video files are absent.
+ */
+
+import { SITE_CONFIG } from "../config.js";
+import { escapeHtml, formatMonthYear } from "../utils/formatters.js";
+import { CategoryFilter } from "../components/category-filter.js";
+import { initSiteShell } from "../components/site-shell.js";
+
+const PLACEHOLDER_ICON_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+    <circle cx="8.5" cy="9.5" r="1.5"></circle>
+    <path d="M21 15l-4.5-4.5L7 20"></path>
+  </svg>
+`;
+
+const VIDEO_ICON_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="2.5" y="5" width="14" height="14" rx="2"></rect>
+    <path d="M16.5 10l5-3v10l-5-3z"></path>
+  </svg>
+`;
+
+/**
+ * Builds media markup for an individual portfolio item.
+ *
+ * @param {Object} item
+ * @returns {string}
+ */
+function buildMediaMarkup(item) {
+  const src = escapeHtml(item.source);
+  const title = escapeHtml(item.title);
+
+  switch (item.type) {
+    case "image":
+      return `<img src="${src}" alt="${title}" class="media-content" loading="lazy">`;
+    case "video":
+      return `<video controls preload="metadata" class="media-content" aria-label="${title}"><source src="${src}" type="video/mp4"></video>`;
+    case "youtube":
+      return `<div class="video-responsive"><iframe src="${src}" title="${title}" allowfullscreen loading="lazy"></iframe></div>`;
+    case "pdf":
+      return `
+        <div class="media-callout pdf-variant">
+          <span>PDF Document</span>
+          <a href="${src}" target="_blank" rel="noopener noreferrer" class="callout-btn">View</a>
+        </div>
+      `;
+    case "website":
+      return `
+        <div class="media-callout web-variant">
+          <span>Webpage</span>
+          <a href="${src}" target="_blank" rel="noopener noreferrer" class="callout-btn">View</a>
+        </div>
+      `;
+    default:
+      return "";
+  }
+}
+
+/**
+ * Replaces a failed `<img>` or `<video>` node with a clean branded placeholder
+ * so missing local media assets never show broken browser icons.
+ *
+ * @param {HTMLElement} mediaElement
+ * @param {"image"|"video"} kind
+ */
+function swapToPlaceholder(mediaElement, kind) {
+  const mediaContainer = mediaElement.closest(".portfolio-media");
+  if (!mediaContainer || mediaContainer.dataset.fallbackApplied === "true") {
+    return;
+  }
+  mediaContainer.dataset.fallbackApplied = "true";
+
+  const icon = kind === "video" ? VIDEO_ICON_SVG : PLACEHOLDER_ICON_SVG;
+  const label = kind === "video" ? "Video preview unavailable" : "Image preview unavailable";
+
+  mediaContainer.innerHTML = `
+    <div class="media-placeholder" role="img" aria-label="${label}">
+      ${icon}
+      <span>${label}</span>
+    </div>
+  `;
+}
+
+/**
+ * Binds error handlers to rendered images and video `<source>` elements.
+ *
+ * @param {HTMLElement} container
+ */
+function attachMediaFallbacks(container) {
+  container.querySelectorAll("img.media-content").forEach((img) => {
+    img.addEventListener("error", () => swapToPlaceholder(img, "image"), { once: true });
+    if (img.complete && img.naturalWidth === 0) {
+      swapToPlaceholder(img, "image");
+    }
+  });
+
+  container.querySelectorAll("video.media-content").forEach((video) => {
+    video.addEventListener("error", () => swapToPlaceholder(video, "video"), { once: true });
+    video.querySelectorAll("source").forEach((source) => {
+      source.addEventListener("error", () => swapToPlaceholder(video, "video"), { once: true });
+    });
+  });
+}
+
+/**
+ * Parses an optional `?category=` query string parameter against valid categories.
+ *
+ * @param {string[]} availableCategories
+ * @returns {string[]}
+ */
+function getInitialCategoriesFromUrl(availableCategories) {
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get("category");
+  if (!requested) {
+    return [];
+  }
+  const normalized = requested.trim().toLowerCase();
+  const match = availableCategories.find((cat) => cat.toLowerCase() === normalized);
+  return match ? [match] : [];
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  initSiteShell();
+
+  const portfolioContainer = document.getElementById("portfolio-container");
+  const filterContainer = document.getElementById("filter-container");
+  const resultsCount = document.getElementById("results-count");
+
+  let portfolioData = [];
+
+  /**
+   * Renders portfolio cards matching `selectedCategories`.
+   *
+   * @param {string[]} [selectedCategories=[]]
+   */
+  function renderPortfolioItems(selectedCategories = []) {
+    const filtered =
+      selectedCategories.length === 0
+        ? portfolioData
+        : portfolioData.filter((item) =>
+            item.category.some((cat) => selectedCategories.includes(cat))
+          );
+
+    if (resultsCount) {
+      resultsCount.textContent =
+        selectedCategories.length === 0
+          ? `Showing ${filtered.length} ${filtered.length === 1 ? "item" : "items"}`
+          : `Showing ${filtered.length} of ${portfolioData.length} items`;
+    }
+
+    if (filtered.length === 0) {
+      portfolioContainer.innerHTML = `
+        <p class="status-message error">No items match the selected filters.</p>
+      `;
+      return;
+    }
+
+    portfolioContainer.innerHTML = filtered
+      .map((item) => {
+        const tags = item.category
+          .map((cat) => `<span class="tag">${escapeHtml(cat)}</span>`)
+          .join("");
+        const formattedDate = formatMonthYear(item.month, item.year);
+
+        return `
+          <article class="portfolio-card card" role="listitem">
+            <div class="portfolio-media">
+              ${buildMediaMarkup(item)}
+            </div>
+            <div class="portfolio-header">
+              <h2>${escapeHtml(item.title)}</h2>
+              <div class="meta-row">
+                <div class="tags-group">${tags}</div>
+                <span class="date-text">${escapeHtml(formattedDate)}</span>
+              </div>
+            </div>
+            <div class="portfolio-body">
+              <p class="prose">${escapeHtml(item.description)}</p>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    attachMediaFallbacks(portfolioContainer);
+  }
+
+  try {
+    const response = await fetch(SITE_CONFIG.DATA_PATHS.portfolio);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const rawItems = await response.json();
+
+    portfolioData = rawItems.sort((a, b) =>
+      b.year !== a.year ? b.year - a.year : b.month - a.month
+    );
+
+    const uniqueCategories = [
+      ...new Set(portfolioData.flatMap((item) => item.category))
+    ].sort();
+
+    const initialSelected = getInitialCategoriesFromUrl(uniqueCategories);
+
+    new CategoryFilter({
+      container: filterContainer,
+      categories: uniqueCategories,
+      initialSelected,
+      onFilterChange: (selected) => renderPortfolioItems(selected)
+    });
+
+    renderPortfolioItems(initialSelected);
+  } catch {
+    if (resultsCount) {
+      resultsCount.textContent = "";
+    }
+    portfolioContainer.innerHTML = `
+      <p class="status-message error">Unable to load portfolio.</p>
+    `;
+  }
+});
