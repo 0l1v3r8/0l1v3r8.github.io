@@ -100,7 +100,7 @@ class SiteVerificationTests(unittest.TestCase):
     def test_01_verbatim_data_files_preserved(self) -> None:
         """Relocated data files must match pre-refactor git history byte-for-byte (modulo CRLF)."""
         original_csv = subprocess.check_output(
-            ["git", "show", "HEAD~3:achievements.csv"],
+            ["git", "show", "e68a898:achievements.csv"],
             cwd=ROOT_DIR,
             text=True,
             encoding="utf-8",
@@ -109,7 +109,7 @@ class SiteVerificationTests(unittest.TestCase):
         self.assertEqual(normalize_newlines(current_csv), normalize_newlines(original_csv))
 
         original_json = subprocess.check_output(
-            ["git", "show", "HEAD~3:portfolio.json"],
+            ["git", "show", "e68a898:portfolio.json"],
             cwd=ROOT_DIR,
             text=True,
             encoding="utf-8",
@@ -263,7 +263,16 @@ class SiteVerificationTests(unittest.TestCase):
             current_links = [
                 href for href, attrs in extractor.anchors if attrs.get("aria-current") == "page"
             ]
-            self.assertEqual(current_links, [page], f"{page} aria-current nav mismatch: {current_links}")
+            if page == "index.html":
+                self.assertNotIn("site-header", html_text, "index.html must not render the taskbar header")
+                self.assertNotIn("primary-nav", html_text, "index.html must not render primary-nav taskbar")
+                self.assertNotIn("site-footer", html_text, "index.html must not render a footer")
+                self.assertEqual(current_links, [])
+            else:
+                self.assertIn("site-header", html_text, f"{page} must include site-header taskbar")
+                self.assertNotIn("site-footer", html_text, f"{page} should not render a footer")
+                self.assertNotIn("page-intro", html_text, f"{page} should not render redundant page-intro banner")
+                self.assertEqual(current_links, [page], f"{page} aria-current nav mismatch: {current_links}")
 
         # Ensure Merriweather (.prose) is used for formal/longform descriptions
         profile_html = (ROOT_DIR / "profile.html").read_text(encoding="utf-8")

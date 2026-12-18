@@ -6,10 +6,10 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 
 ```text
 .
-├── index.html                  # Home landing hub & primary navigation
+├── index.html                  # Taskbar-free single-screen home hub
 ├── profile.html                # Editorial Bento grid profile, qualifications & contact
 ├── portfolio.html              # Filterable portfolio card grid
-├── timeline.html               # Vertical chronological milestone timeline
+├── timeline.html               # Multi-column year-grouped milestone timeline
 ├── CNAME                       # Custom domain configuration (oliverbrady.uk)
 ├── data/
 │   ├── achievements.csv        # Chronological timeline milestones (CSV)
@@ -17,13 +17,13 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 ├── css/
 │   ├── tokens.css              # Palette, Lato/Merriweather fonts, spacing & shadows
 │   ├── base.css                # Reset, document flow, .prose serif rules & a11y
-│   ├── layout.css              # Sticky header, portrait hover swap, nav pills & footer
-│   ├── components.css          # Cards, tags, filter toolbar, social buttons & toast
+│   ├── layout.css              # Slim sticky subpage taskbar, portrait swap & main frame
+│   ├── components.css          # Cards, tags, inline filter toolbar, social buttons & toast
 │   └── pages/
-│       ├── home.css            # Home hero & 3-column navigation hub
-│       ├── profile.css         # Responsive Profile Bento layout
-│       ├── portfolio.css       # Portfolio grid, 16:10 media frames & fallbacks
-│       └── timeline.css        # Vertical timeline spine, year jump bar & controls
+│       ├── home.css            # Taskbar-free single-screen home hero & 3-card hub
+│       ├── profile.css         # Compact 12-column Profile Bento layout
+│       ├── portfolio.css       # Portfolio grid, 16:9 media frames & fallbacks
+│       └── timeline.css        # Multi-column year rail, year filter pills & controls
 ├── js/
 │   ├── config.js               # Centralized data paths, email & timing constants
 │   ├── utils/
@@ -37,7 +37,7 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 │       ├── home.js             # Home page bootstrap
 │       ├── profile.js          # Profile page bootstrap
 │       ├── portfolio.js        # Portfolio data loading, filtering & media fallbacks
-│       └── timeline.js         # Timeline grouping, sorting, filtering & year jumps
+│       └── timeline.js         # Timeline grouping, sorting, category & year filters
 ├── images/                     # Portraits, brand marks & social icons
 └── tests/
     └── verify_site.py          # Automated verification suite
