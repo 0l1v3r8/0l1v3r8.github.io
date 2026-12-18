@@ -139,12 +139,16 @@
 .timeline-node::before {
   content: '';
   position: absolute;
-  left: calc(126px + 0.75rem + 13px);
+  left: calc(126px + 0.75rem + 12.5px);
   top: -0.75rem;
   bottom: -1.25rem;
   width: 3px;
   background-color: var(--color-blue-light);
   border-radius: 2px;
+}
+
+.timeline-node:only-child::before {
+  display: none;
 }
 
 .timeline-node:first-child::before {
@@ -153,7 +157,7 @@
 
 .timeline-node:last-child::before {
   bottom: auto;
-  height: 1.25rem;
+  height: 2.05rem;
 }
 
 .timeline-date-pill {
@@ -263,6 +267,10 @@
 
   .timeline-node:first-child::before {
     top: 0.9rem;
+  }
+
+  .timeline-node:last-child::before {
+    height: 1.6rem;
   }
 
   .timeline-dot {

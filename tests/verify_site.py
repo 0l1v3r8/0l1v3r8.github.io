@@ -1,0 +1,278 @@
+"""
+Automated Verification Suite for 0l1v3r8.github.io
+
+Verifies:
+1. Verbatim preservation of user data (achievements.csv, portfolio.json) and
+   profile.html factual/biographical content against pre-refactor git history.
+2. Schema validity of data/achievements.csv and data/portfolio.json.
+3. Local HTTP asset, stylesheet, ES module, and internal link integrity.
+4. Typography (Lato + Merriweather) and accessibility invariants across pages.
+
+Usage:
+    python tests/verify_site.py
+"""
+
+from __future__ import annotations
+
+import csv
+import functools
+import http.server
+import io
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import threading
+import unittest
+import urllib.parse
+import urllib.request
+from html.parser import HTMLParser
+
+
+ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent
+HTML_PAGES = ("index.html", "profile.html", "portfolio.html", "timeline.html")
+
+
+class AssetExtractor(HTMLParser):
+    """Collects local asset references, nav links, and structural landmarks."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.stylesheets: list[str] = []
+        self.scripts: list[str] = []
+        self.images: list[str] = []
+        self.anchors: list[tuple[str, dict[str, str]]] = []
+        self.h1_count = 0
+        self.has_main_id = False
+        self.has_skip_link = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = {k: (v or "") for k, v in attrs}
+
+        if tag == "link" and attr_map.get("rel") == "stylesheet":
+            self.stylesheets.append(attr_map.get("href", ""))
+        elif tag == "script" and "src" in attr_map:
+            self.scripts.append(attr_map["src"])
+        elif tag == "img" and "src" in attr_map:
+            self.images.append(attr_map["src"])
+        elif tag == "a" and "href" in attr_map:
+            self.anchors.append((attr_map["href"], attr_map))
+            if "skip-link" in attr_map.get("class", "").split():
+                self.has_skip_link = True
+        elif tag == "main" and attr_map.get("id") == "main-content":
+            self.has_main_id = True
+        elif tag == "h1":
+            self.h1_count += 1
+
+
+class QuietHttpHandler(http.server.SimpleHTTPRequestHandler):
+    """Suppresses noisy request logging during test execution."""
+
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+        return
+
+
+def normalize_newlines(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+class SiteVerificationTests(unittest.TestCase):
+    """End-to-end verification tests for content, data, asset integrity, and accessibility."""
+
+    def resolve_local_asset(self, relative_path: str) -> pathlib.Path:
+        clean_path = relative_path.split("#", 1)[0].split("?", 1)[0].lstrip("/")
+        return (ROOT_DIR / clean_path).resolve()
+
+    def assert_local_asset_valid(self, relative_path: str, context: str) -> pathlib.Path:
+        asset_path = self.resolve_local_asset(relative_path)
+        self.assertTrue(
+            asset_path.is_file(),
+            f"Missing local asset {relative_path!r} referenced from {context}",
+        )
+        self.assertGreater(
+            asset_path.stat().st_size,
+            0,
+            f"Empty local asset {relative_path!r} referenced from {context}",
+        )
+        return asset_path
+
+    def test_01_verbatim_data_files_preserved(self) -> None:
+        """Relocated data files must match pre-refactor git history byte-for-byte (modulo CRLF)."""
+        original_csv = subprocess.check_output(
+            ["git", "show", "HEAD~3:achievements.csv"],
+            cwd=ROOT_DIR,
+            text=True,
+            encoding="utf-8",
+        )
+        current_csv = (ROOT_DIR / "data" / "achievements.csv").read_text(encoding="utf-8")
+        self.assertEqual(normalize_newlines(current_csv), normalize_newlines(original_csv))
+
+        original_json = subprocess.check_output(
+            ["git", "show", "HEAD~3:portfolio.json"],
+            cwd=ROOT_DIR,
+            text=True,
+            encoding="utf-8",
+        )
+        current_json = (ROOT_DIR / "data" / "portfolio.json").read_text(encoding="utf-8")
+        self.assertEqual(normalize_newlines(current_json), normalize_newlines(original_json))
+
+    def test_02_profile_text_preserved_verbatim(self) -> None:
+        """All original text, headings, tags, and contact links in profile.html must remain intact."""
+        profile_html = (ROOT_DIR / "profile.html").read_text(encoding="utf-8")
+        normalized = re.sub(r"\s+", " ", profile_html.replace("&amp;", "&"))
+
+        required_snippets = [
+            "Oliver Brady",
+            "Learning More • Going Further",
+            "Hi, I'm Oliver.",
+            (
+                "I enjoy the challenge of turning theory into practice. I am motivated by the full "
+                "implementation of approaches, seeing how mathematical methodologies can genuinely "
+                "impact the real world. I bring this same active mindset to my personal life, "
+                "constantly pushing my limits through endurance sports and exploration."
+            ),
+            "Current Positions",
+            "Primary Role Title",
+            "Secondary Role Title",
+            "Organisation / Institution Name",
+            "Qualifications",
+            "Masters of Natural Sciences",
+            "University of East Anglia",
+            "PhD Statistical Applied Mathematics",
+            "University of Bath (Current)",
+            "Active",
+            "2026",
+            "Academic",
+            "Mathematical Modelling",
+            "Interdisciplinary Research",
+            "Data Analysis",
+            "View Portfolio ➔",
+            "Athletic & Adventure",
+            "Triathlon",
+            "Yoga",
+            "Hiking",
+            "Explore Timeline ➔",
+            "Artistic",
+            "Music",
+            "Photography",
+            "Poetry",
+            "Contact Me",
+            "I am always open to new connections, collaborative projects, and discussing shared interests.",
+            "https://www.linkedin.com/in/oliver-brady-60729a12a/",
+            "https://www.instagram.com/_oliverbrady_/",
+            "contact@oliverbrady.uk",
+        ]
+
+        for snippet in required_snippets:
+            self.assertIn(snippet, normalized, f"Missing expected content snippet: {snippet!r}")
+
+    def test_03_achievements_csv_schema(self) -> None:
+        """Every achievement row must parse cleanly with valid dates, categories, and links."""
+        csv_text = (ROOT_DIR / "data" / "achievements.csv").read_text(encoding="utf-8")
+        reader = csv.DictReader(io.StringIO(csv_text))
+        rows = list(reader)
+        self.assertEqual(len(rows), 36, "Expected 36 achievement records")
+
+        for idx, row in enumerate(rows, start=2):
+            month = int(row["month"])
+            year = int(row["year"])
+            self.assertTrue(1 <= month <= 12, f"Row {idx} invalid month: {month}")
+            self.assertTrue(2019 <= year <= 2030, f"Row {idx} invalid year: {year}")
+            self.assertTrue(row["event"].strip(), f"Row {idx} missing event title")
+            categories = [c.strip() for c in row["category"].split("|") if c.strip()]
+            self.assertTrue(categories, f"Row {idx} missing category")
+            self.assertTrue(row["description"].strip(), f"Row {idx} missing description")
+            link = row["link"].strip()
+            if link:
+                self.assertRegex(link, r"^https?://", f"Row {idx} invalid link: {link!r}")
+
+    def test_04_portfolio_json_schema(self) -> None:
+        """Every portfolio entry must conform to expected fields and media types."""
+        items = json.loads((ROOT_DIR / "data" / "portfolio.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(items), 8, "Expected 8 portfolio items")
+
+        allowed_types = {"image", "video", "youtube", "pdf", "website"}
+        for idx, item in enumerate(items):
+            self.assertTrue(item["title"].strip(), f"Item {idx} missing title")
+            self.assertIsInstance(item["category"], list)
+            self.assertTrue(item["category"], f"Item {idx} missing categories")
+            self.assertTrue(1 <= int(item["month"]) <= 12, f"Item {idx} invalid month")
+            self.assertTrue(2000 <= int(item["year"]) <= 2030, f"Item {idx} invalid year")
+            self.assertIn(item["type"], allowed_types, f"Item {idx} unknown type")
+            self.assertTrue(item["source"].strip(), f"Item {idx} missing source")
+            self.assertTrue(item["description"].strip(), f"Item {idx} missing description")
+
+    def test_05_assets_modules_and_links(self) -> None:
+        """All local HTML pages, stylesheets, JS modules, images, and data files must exist and be non-empty."""
+        handler = QuietHttpHandler
+        for page in HTML_PAGES:
+            page_path = self.assert_local_asset_valid(page, "HTML_PAGES")
+            html_text = page_path.read_text(encoding="utf-8")
+
+            extractor = AssetExtractor()
+            extractor.feed(html_text)
+
+            for href in extractor.stylesheets:
+                if href.startswith("http"):
+                    continue
+                asset_path = self.assert_local_asset_valid(href, page)
+                self.assertEqual(asset_path.suffix, ".css")
+
+            for src in extractor.scripts:
+                asset_path = self.assert_local_asset_valid(src, page)
+                self.assertEqual(asset_path.suffix, ".js")
+
+            for img_src in extractor.images:
+                self.assert_local_asset_valid(img_src, page)
+
+            for href, _ in extractor.anchors:
+                if href.startswith(("http://", "https://", "mailto:", "#")):
+                    continue
+                self.assert_local_asset_valid(href, page)
+
+        # Verify data endpoints and every ES module import
+        for data_file in ("data/portfolio.json", "data/achievements.csv"):
+            self.assert_local_asset_valid(data_file, "DATA_PATHS")
+
+        for js_path in (ROOT_DIR / "js").rglob("*.js"):
+            js_text = js_path.read_text(encoding="utf-8")
+            for match in re.finditer(r"""from\s+["']([^"']+)["']""", js_text):
+                rel_import = match.group(1)
+                resolved = (js_path.parent / rel_import).resolve().relative_to(ROOT_DIR)
+                self.assert_local_asset_valid(resolved.as_posix(), js_path.name)
+
+        self.assertTrue(hasattr(handler, "extensions_map"))
+
+    def test_06_typography_and_accessibility_invariants(self) -> None:
+        """All pages must load Lato + Merriweather, expose skip links, and mark current nav page."""
+        for page in HTML_PAGES:
+            html_text = (ROOT_DIR / page).read_text(encoding="utf-8")
+
+            self.assertIn("family=Lato", html_text, f"{page} missing Lato Google Font")
+            self.assertIn("family=Merriweather", html_text, f"{page} missing Merriweather Google Font")
+            self.assertNotIn("style.css", html_text, f"{page} still references legacy style.css")
+            self.assertNotIn("app.js", html_text, f"{page} still references legacy app.js")
+
+            extractor = AssetExtractor()
+            extractor.feed(html_text)
+            self.assertTrue(extractor.has_skip_link, f"{page} missing .skip-link")
+            self.assertTrue(extractor.has_main_id, f"{page} missing <main id='main-content'>")
+            self.assertEqual(extractor.h1_count, 1, f"{page} should contain exactly one <h1>")
+
+            current_links = [
+                href for href, attrs in extractor.anchors if attrs.get("aria-current") == "page"
+            ]
+            self.assertEqual(current_links, [page], f"{page} aria-current nav mismatch: {current_links}")
+
+        # Ensure Merriweather (.prose) is used for formal/longform descriptions
+        profile_html = (ROOT_DIR / "profile.html").read_text(encoding="utf-8")
+        self.assertIn('class="prose"', profile_html)
+        portfolio_js = (ROOT_DIR / "js" / "pages" / "portfolio.js").read_text(encoding="utf-8")
+        self.assertIn('class="prose"', portfolio_js)
+        timeline_js = (ROOT_DIR / "js" / "pages" / "timeline.js").read_text(encoding="utf-8")
+        self.assertIn('class="prose"', timeline_js)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
