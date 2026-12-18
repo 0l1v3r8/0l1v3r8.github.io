@@ -1,8 +1,8 @@
 /**
  * Shared Site Shell Initializer
  *
- * Wires common interactive behaviors (such as email copy-to-clipboard buttons
- * in headers, cards, and footers) across all pages without inline scripts.
+ * Wires common interactive behaviors (email copy-to-clipboard buttons and
+ * website share triggers) across all pages without inline scripts.
  */
 
 import { SITE_CONFIG } from "../config.js";
@@ -20,6 +20,12 @@ export function initSiteShell() {
     trigger.addEventListener("click", (event) => {
       const email = trigger.dataset.copyEmail || SITE_CONFIG.CONTACT_EMAIL;
       clipboard.copyEmail(event, email);
+    });
+  });
+
+  document.querySelectorAll("[data-share-site]").forEach((trigger) => {
+    trigger.addEventListener("click", (event) => {
+      clipboard.shareWebsite(event);
     });
   });
 

@@ -6,6 +6,16 @@
  * subpages for a cohesive desktop and mobile experience.
  */
 
+/* --- Dark Stage Canvas --- */
+body.home-body {
+  background-color: var(--color-home-stage-bg);
+  background-image: radial-gradient(circle at 50% 42%, #20252a 0%, #121518 75%);
+}
+
+.home-body .skip-link:focus-visible {
+  outline-color: var(--color-blue-light);
+}
+
 .home-stage {
   min-height: 100dvh;
   width: 100%;
@@ -19,8 +29,9 @@
 .business-card {
   width: min(100%, 480px);
   padding: clamp(1.5rem, 4vw, 2.1rem);
-  border-top: 3px solid var(--color-blue-dark);
-  box-shadow: 0 10px 30px rgba(26, 86, 104, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 3.5px solid var(--color-blue-dark);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
   gap: 1.4rem;

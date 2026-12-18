@@ -26,6 +26,9 @@
 }
 
 .social-btn {
+  appearance: none;
+  padding: 0;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -35,11 +38,13 @@
   border-radius: 50%;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
+  color: var(--color-text-main);
   text-decoration: none;
   transition:
     transform var(--transition-fast),
     background-color var(--transition-fast),
-    border-color var(--transition-fast);
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .social-btn img {
@@ -48,10 +53,17 @@
   object-fit: contain;
 }
 
+.social-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
 .social-btn:hover {
   transform: translateY(-2px);
   background-color: var(--color-blue-subtle);
   border-color: var(--color-blue-dark);
+  color: var(--color-blue-dark);
 }
 
 .social-btn--large {
@@ -63,6 +75,11 @@
 .social-btn--large img {
   width: 20px;
   height: 20px;
+}
+
+.social-btn--large svg {
+  width: 19px;
+  height: 19px;
 }
 
 /* --- Shared Tags & Skill Pills --- */
@@ -186,6 +203,7 @@
   transform: translateX(-50%) translateY(12px);
   background-color: var(--color-blue-dark);
   color: var(--color-surface);
+  border: 1px solid rgba(191, 229, 239, 0.25);
   padding: 0.65rem 1.35rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);

@@ -260,10 +260,13 @@ class SiteVerificationTests(unittest.TestCase):
             self.assertTrue(extractor.has_main_id, f"{page} missing <main id='main-content'>")
             self.assertEqual(extractor.h1_count, 1, f"{page} should contain exactly one <h1>")
 
+            self.assertIn("data-share-site", html_text, f"{page} missing share website trigger")
+
             current_links = [
                 href for href, attrs in extractor.anchors if attrs.get("aria-current") == "page"
             ]
             if page == "index.html":
+                self.assertIn('class="home-body"', html_text, "index.html must apply dark stage home-body class")
                 self.assertIn("business-card", html_text, "index.html must render virtual business card")
                 self.assertNotIn("site-header", html_text, "index.html must not render the taskbar header")
                 self.assertNotIn("primary-nav", html_text, "index.html must not render primary-nav taskbar")
@@ -282,6 +285,15 @@ class SiteVerificationTests(unittest.TestCase):
                 self.assertNotIn("site-footer", html_text, f"{page} should not render a footer")
                 self.assertNotIn("page-intro", html_text, f"{page} should not render redundant page-intro banner")
                 self.assertEqual(current_links, [page], f"{page} aria-current nav mismatch: {current_links}")
+
+        # Verify dark stage CSS & share service wiring
+        home_css = (ROOT_DIR / "css" / "pages" / "home.css").read_text(encoding="utf-8")
+        self.assertIn(".home-body", home_css)
+        self.assertIn("--color-home-stage-bg", home_css)
+        clipboard_js = (ROOT_DIR / "js" / "components" / "clipboard-toast.js").read_text(encoding="utf-8")
+        self.assertIn("shareWebsite", clipboard_js)
+        shell_js = (ROOT_DIR / "js" / "components" / "site-shell.js").read_text(encoding="utf-8")
+        self.assertIn("data-share-site", shell_js)
 
         # Verify collapsible vertical timeline & progressive disclosure in portfolio
         timeline_html = (ROOT_DIR / "timeline.html").read_text(encoding="utf-8")

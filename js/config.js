@@ -6,6 +6,9 @@
  */
 
 export const SITE_CONFIG = Object.freeze({
+  SITE_URL: "https://oliverbrady.uk",
+  SITE_TITLE: "Oliver Brady",
+  SITE_TAGLINE: "Oliver Brady — Learning More • Going Further",
   CONTACT_EMAIL: "contact@oliverbrady.uk",
   DATA_PATHS: Object.freeze({
     portfolio: "data/portfolio.json",

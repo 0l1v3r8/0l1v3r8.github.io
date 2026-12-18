@@ -20,7 +20,7 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 │   ├── layout.css              # Slim sticky subpage taskbar, portrait swap & main frame
 │   ├── components.css          # Cards, tags, inline filter toolbar, social buttons & toast
 │   └── pages/
-│       ├── home.css            # Centered virtual business card styles
+│       ├── home.css            # Dark-stage virtual business card styles
 │       ├── profile.css         # Compact 12-column Profile Bento layout
 │       ├── portfolio.css       # Portfolio grid, 16:9 media frames & clamping
 │       └── timeline.css        # Vertical timeline spine, dots & collapsible entries
@@ -30,9 +30,9 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 │   │   ├── formatters.js       # HTML escaping & date formatting helpers
 │   │   └── csv-parser.js       # RFC 4180 state-machine CSV parser
 │   ├── components/
-│   │   ├── clipboard-toast.js  # Clipboard API + fallback copy & ARIA toast
+│   │   ├── clipboard-toast.js  # Email copy, native/clipboard site share & ARIA toast
 │   │   ├── category-filter.js  # Accessible button-based category filter toolbar
-│   │   └── site-shell.js       # Shared shell wiring for copy-email buttons
+│   │   └── site-shell.js       # Shared shell wiring for email copy & share buttons
 │   └── pages/
 │       ├── home.js             # Home page bootstrap
 │       ├── profile.js          # Profile page bootstrap
