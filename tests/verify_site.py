@@ -264,9 +264,18 @@ class SiteVerificationTests(unittest.TestCase):
                 href for href, attrs in extractor.anchors if attrs.get("aria-current") == "page"
             ]
             if page == "index.html":
+                self.assertIn("business-card", html_text, "index.html must render virtual business card")
                 self.assertNotIn("site-header", html_text, "index.html must not render the taskbar header")
                 self.assertNotIn("primary-nav", html_text, "index.html must not render primary-nav taskbar")
                 self.assertNotIn("site-footer", html_text, "index.html must not render a footer")
+                nav_match = re.search(
+                    r'<nav class="business-card-links"[^>]*>(.*?)</nav>',
+                    html_text,
+                    re.DOTALL,
+                )
+                self.assertIsNotNone(nav_match, "index.html missing business-card-links nav")
+                self.assertNotIn("<svg", nav_match.group(1), "business-card-links must not contain SVG icons")
+                self.assertNotIn("<img", nav_match.group(1), "business-card-links must not contain images")
                 self.assertEqual(current_links, [])
             else:
                 self.assertIn("site-header", html_text, f"{page} must include site-header taskbar")
@@ -274,12 +283,19 @@ class SiteVerificationTests(unittest.TestCase):
                 self.assertNotIn("page-intro", html_text, f"{page} should not render redundant page-intro banner")
                 self.assertEqual(current_links, [page], f"{page} aria-current nav mismatch: {current_links}")
 
+        # Verify collapsible vertical timeline & progressive disclosure in portfolio
+        timeline_html = (ROOT_DIR / "timeline.html").read_text(encoding="utf-8")
+        self.assertIn('id="expand-toggle-btn"', timeline_html)
+        timeline_js = (ROOT_DIR / "js" / "pages" / "timeline.js").read_text(encoding="utf-8")
+        self.assertIn("timeline-toggle", timeline_js)
+        self.assertIn("timeline-details", timeline_js)
+        self.assertIn("aria-expanded", timeline_js)
+
         # Ensure Merriweather (.prose) is used for formal/longform descriptions
         profile_html = (ROOT_DIR / "profile.html").read_text(encoding="utf-8")
         self.assertIn('class="prose"', profile_html)
         portfolio_js = (ROOT_DIR / "js" / "pages" / "portfolio.js").read_text(encoding="utf-8")
-        self.assertIn('class="prose"', portfolio_js)
-        timeline_js = (ROOT_DIR / "js" / "pages" / "timeline.js").read_text(encoding="utf-8")
+        self.assertIn('class="prose', portfolio_js)
         self.assertIn('class="prose"', timeline_js)
 
 

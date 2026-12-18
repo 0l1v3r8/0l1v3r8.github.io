@@ -6,10 +6,10 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 
 ```text
 .
-├── index.html                  # Taskbar-free single-screen home hub
+├── index.html                  # Taskbar-free virtual business card homepage
 ├── profile.html                # Editorial Bento grid profile, qualifications & contact
 ├── portfolio.html              # Filterable portfolio card grid
-├── timeline.html               # Multi-column year-grouped milestone timeline
+├── timeline.html               # Collapsible vertical chronological timeline
 ├── CNAME                       # Custom domain configuration (oliverbrady.uk)
 ├── data/
 │   ├── achievements.csv        # Chronological timeline milestones (CSV)
@@ -20,10 +20,10 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 │   ├── layout.css              # Slim sticky subpage taskbar, portrait swap & main frame
 │   ├── components.css          # Cards, tags, inline filter toolbar, social buttons & toast
 │   └── pages/
-│       ├── home.css            # Taskbar-free single-screen home hero & 3-card hub
+│       ├── home.css            # Centered virtual business card styles
 │       ├── profile.css         # Compact 12-column Profile Bento layout
-│       ├── portfolio.css       # Portfolio grid, 16:9 media frames & fallbacks
-│       └── timeline.css        # Multi-column year rail, year filter pills & controls
+│       ├── portfolio.css       # Portfolio grid, 16:9 media frames & clamping
+│       └── timeline.css        # Vertical timeline spine, dots & collapsible entries
 ├── js/
 │   ├── config.js               # Centralized data paths, email & timing constants
 │   ├── utils/
@@ -36,8 +36,8 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 │   └── pages/
 │       ├── home.js             # Home page bootstrap
 │       ├── profile.js          # Profile page bootstrap
-│       ├── portfolio.js        # Portfolio data loading, filtering & media fallbacks
-│       └── timeline.js         # Timeline grouping, sorting, category & year filters
+│       ├── portfolio.js        # Portfolio filtering, media fallbacks & description toggles
+│       └── timeline.js         # Vertical timeline rendering, expand/collapse & sorting
 ├── images/                     # Portraits, brand marks & social icons
 └── tests/
     └── verify_site.py          # Automated verification suite
