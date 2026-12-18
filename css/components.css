@@ -1,0 +1,222 @@
+/**
+ * Shared UI Components
+ *
+ * Reusable cards, category/skill tags, interactive filter toolbars, social
+ * icon buttons, status/empty states, and clipboard toast notifications.
+ */
+
+/* --- Surface Card --- */
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+/* --- Social Icon Buttons --- */
+.social-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 50%;
+  background-color: var(--color-blue-subtle);
+  border: 1px solid rgba(26, 86, 104, 0.16);
+  text-decoration: none;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.social-btn img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.social-btn:hover {
+  transform: translateY(-2px);
+  background-color: var(--color-blue-light);
+  border-color: var(--color-blue-dark);
+}
+
+.social-btn--large {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+}
+
+.social-btn--large img {
+  width: 22px;
+  height: 22px;
+}
+
+/* --- Shared Tags & Skill Pills --- */
+.tags-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tag,
+.skill-tag {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-red-light);
+  background-color: var(--color-red-subtle);
+  color: var(--color-red-dark);
+  line-height: 1.3;
+}
+
+.tag {
+  text-transform: uppercase;
+}
+
+.skill-tag--blue {
+  border-color: var(--color-blue-light);
+  background-color: var(--color-blue-subtle);
+  color: var(--color-blue-dark);
+}
+
+/* --- Accessible Category Filter Toolbar --- */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 1rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.filter-pill {
+  appearance: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-red-light);
+  background-color: var(--color-surface);
+  color: var(--color-red-dark);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+  white-space: nowrap;
+}
+
+.filter-pill:hover {
+  background-color: var(--color-red-subtle);
+  border-color: var(--color-red-dark);
+}
+
+.filter-pill[aria-pressed="true"] {
+  background-color: var(--color-red-dark);
+  border-color: var(--color-red-dark);
+  color: var(--color-surface);
+}
+
+.filter-pill.blue-variant {
+  border-color: var(--color-blue-light);
+  color: var(--color-blue-dark);
+}
+
+.filter-pill.blue-variant:hover {
+  background-color: var(--color-blue-subtle);
+  border-color: var(--color-blue-dark);
+}
+
+.filter-pill.blue-variant[aria-pressed="true"] {
+  background-color: var(--color-blue-dark);
+  border-color: var(--color-blue-dark);
+  color: var(--color-surface);
+}
+
+.results-count {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* --- Status & Empty States --- */
+.status-message {
+  grid-column: 1 / -1;
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-green-dark);
+  font-weight: 700;
+}
+
+.status-message.error {
+  color: var(--color-red-dark);
+  border-color: var(--color-red-light);
+  background-color: var(--color-red-subtle);
+}
+
+/* --- Clipboard Toast Notification --- */
+.copy-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background-color: var(--color-blue-dark);
+  color: var(--color-surface);
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-toast);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1000;
+  transition:
+    opacity var(--transition-medium),
+    transform var(--transition-medium),
+    visibility var(--transition-medium);
+}
+
+.copy-toast.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
