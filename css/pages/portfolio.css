@@ -1,14 +1,15 @@
 /**
  * Portfolio Page Styles
  *
- * Compact multi-column card grid with 16:9 media frames, subtle PDF/webpage
- * callouts, graceful placeholder fallbacks, and Merriweather descriptions.
+ * Compact multi-column card grid using strict single-colour scoping:
+ * every coloured element inside a `.box--blue` (primary) or `.box--green`
+ * (secondary) card inherits that box's `--accent-*` token.
  */
 
 .portfolio-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
-  gap: 0.9rem;
+  gap: 0.95rem;
   align-items: stretch;
 }
 
@@ -16,21 +17,22 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-top: 3px solid var(--color-green-dark);
+  border-top: 3px solid var(--accent-strong);
 }
 
 .portfolio-card:hover {
   transform: translateY(-2px);
+  border-color: var(--accent-strong);
   box-shadow: var(--shadow-hover);
 }
 
-/* --- Media Frame & Variants --- */
+/* --- Media Frame & Single-Colour Variants --- */
 .portfolio-media {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background-color: var(--color-surface-muted);
-  border-bottom: 1px solid var(--color-border);
+  background-color: var(--accent-subtle);
+  border-bottom: 1px solid var(--accent-border);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -56,7 +58,7 @@
   border: 0;
 }
 
-/* --- PDF & Webpage Callouts --- */
+/* --- PDF & Webpage Callouts (Match Enclosing Card Colour) --- */
 .media-callout {
   width: 100%;
   height: 100%;
@@ -69,16 +71,8 @@
   text-align: center;
   font-weight: 900;
   font-size: 0.95rem;
-}
-
-.media-callout.pdf-variant {
-  background-color: var(--color-red-subtle);
-  color: var(--color-red-dark);
-}
-
-.media-callout.web-variant {
-  background-color: var(--color-blue-subtle);
-  color: var(--color-blue-dark);
+  background-color: var(--accent-subtle);
+  color: var(--accent-strong);
 }
 
 .callout-btn {
@@ -90,6 +84,8 @@
   padding: 0.32rem 1rem;
   border-radius: var(--radius-pill);
   background-color: var(--color-surface);
+  border: 1.5px solid var(--accent-strong);
+  color: var(--accent-strong);
   text-decoration: none;
   transition:
     background-color var(--transition-fast),
@@ -97,24 +93,8 @@
     transform var(--transition-fast);
 }
 
-.pdf-variant .callout-btn {
-  border: 1.5px solid var(--color-red-dark);
-  color: var(--color-red-dark);
-}
-
-.pdf-variant .callout-btn:hover {
-  background-color: var(--color-red-dark);
-  color: var(--color-surface);
-  transform: translateY(-1px);
-}
-
-.web-variant .callout-btn {
-  border: 1.5px solid var(--color-blue-dark);
-  color: var(--color-blue-dark);
-}
-
-.web-variant .callout-btn:hover {
-  background-color: var(--color-blue-dark);
+.callout-btn:hover {
+  background-color: var(--accent-strong);
   color: var(--color-surface);
   transform: translateY(-1px);
 }
@@ -130,20 +110,20 @@
   justify-content: center;
   gap: 0.4rem;
   text-align: center;
-  background-color: var(--color-surface-muted);
-  color: var(--color-blue-dark);
+  background-color: var(--accent-subtle);
+  color: var(--accent-strong);
 }
 
 .media-placeholder svg {
   width: 26px;
   height: 26px;
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 .media-placeholder span {
   font-size: 0.76rem;
   font-weight: 700;
-  color: var(--color-text-muted);
+  color: var(--accent-strong);
 }
 
 /* --- Card Header & Prose Body --- */
@@ -157,7 +137,7 @@
 .portfolio-header h2 {
   font-size: 1.02rem;
   font-weight: 900;
-  color: var(--color-green-dark);
+  color: var(--accent-strong);
 }
 
 .meta-row {
@@ -171,7 +151,7 @@
 .date-text {
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--color-green-dark);
+  color: var(--accent-strong);
 }
 
 .portfolio-body {
@@ -204,13 +184,12 @@
   font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--color-blue-dark);
-  border-bottom: 1px solid var(--color-blue-light);
-  transition: color var(--transition-fast), border-color var(--transition-fast);
+  color: var(--accent-strong);
+  border-bottom: 1px solid var(--accent-border);
+  transition: opacity var(--transition-fast);
 }
 
 .read-more-btn:hover,
 .read-more-btn:focus-visible {
-  color: var(--color-red-dark);
-  border-bottom-color: var(--color-red-dark);
+  opacity: 0.72;
 }

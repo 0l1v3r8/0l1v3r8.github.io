@@ -1,20 +1,9 @@
 /**
  * Home Page Styles
  *
- * Minimalist virtual business card centered within the viewport, sharing the
- * exact surface, border, typography, and pill navigation aesthetic of the
- * subpages for a cohesive desktop and mobile experience.
+ * Minimalist white + dark grey virtual business card centered over the
+ * theme-controlled backdrop (dark #14171a by default, toggleable to light).
  */
-
-/* --- Dark Stage Canvas --- */
-body.home-body {
-  background-color: var(--color-home-stage-bg);
-  background-image: radial-gradient(circle at 50% 42%, #20252a 0%, #121518 75%);
-}
-
-.home-body .skip-link:focus-visible {
-  outline-color: var(--color-blue-light);
-}
 
 .home-stage {
   min-height: 100dvh;
@@ -25,13 +14,13 @@ body.home-body {
   justify-content: center;
 }
 
-/* --- Virtual Business Card --- */
+/* --- Virtual Business Card (White + Dark Grey) --- */
 .business-card {
-  width: min(100%, 480px);
+  width: min(100%, 490px);
   padding: clamp(1.5rem, 4vw, 2.1rem);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-top: 3.5px solid var(--color-blue-dark);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--color-border);
+  border-top: 3.5px solid var(--color-text-main);
+  box-shadow: var(--shadow-hover);
   display: flex;
   flex-direction: column;
   gap: 1.4rem;
@@ -49,7 +38,7 @@ body.home-body {
   width: 82px;
   height: 82px;
   border-width: 2.5px;
-  box-shadow: 0 4px 12px rgba(26, 86, 104, 0.14);
+  border-color: var(--color-text-main);
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -65,7 +54,7 @@ body.home-body {
 .business-card h1 {
   font-size: clamp(1.45rem, 3.2vw, 1.75rem);
   font-weight: 900;
-  color: var(--color-blue-dark);
+  color: var(--color-text-main);
   line-height: 1.15;
 }
 
@@ -78,9 +67,10 @@ body.home-body {
 
 .business-card-identity .social-links {
   margin-top: 0.4rem;
+  flex-wrap: wrap;
 }
 
-/* --- Minimalist Text Navigation Strip --- */
+/* --- Minimalist Text Navigation Strip (Dark Grey Chrome) --- */
 .business-card-links {
   padding-top: 1.2rem;
   border-top: 1px solid var(--color-border);
@@ -96,9 +86,9 @@ body.home-body {
   min-height: 42px;
   padding: 0.5rem 0.65rem;
   border-radius: var(--radius-pill);
-  background-color: var(--color-blue-subtle);
-  border: 1px solid rgba(26, 86, 104, 0.14);
-  color: var(--color-blue-dark);
+  background-color: var(--color-grey-subtle);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-main);
   font-size: 0.86rem;
   font-weight: 700;
   text-decoration: none;
@@ -112,8 +102,8 @@ body.home-body {
 
 .business-card-link:hover,
 .business-card-link:focus-visible {
-  background-color: var(--color-blue-dark);
-  border-color: var(--color-blue-dark);
+  background-color: var(--color-text-main);
+  border-color: var(--color-text-main);
   color: var(--color-surface);
   transform: translateY(-1px);
 }

@@ -4,9 +4,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#14171a" />
   <meta name="description" content="Profile, qualifications, interests, and contact details for Oliver Brady." />
   <link rel="icon" href="images/OB_white_circle.png" type="image/png" />
   <title>Oliver Brady - Profile</title>
+
+  <script src="js/theme-init.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -66,6 +69,18 @@
             <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
           </svg>
         </button>
+        <button type="button" class="social-btn theme-toggle-btn" data-theme-toggle
+          aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
@@ -74,20 +89,25 @@
   <main id="main-content" class="site-main">
     <h1 class="sr-only">Profile</h1>
 
-    <div class="profile-bento">
-      <!-- Bio Hero Card -->
-      <section class="profile-card profile-card--hero profile-card--bio card" aria-labelledby="bio-heading">
-        <h2 id="bio-heading">Hi, I'm Oliver.</h2>
-        <p class="prose">
-          I enjoy the challenge of turning theory into practice. I am motivated by the full implementation of
-          approaches, seeing how mathematical methodologies can genuinely impact the real world. I bring this same
-          active mindset to my personal life, constantly pushing my limits through endurance sports and exploration.
-        </p>
-      </section>
+    <div class="profile-layout">
+      <!-- Tier 1: Primary Overview & Credentials (Blue Box) -->
+      <section class="profile-overview card box--blue" aria-labelledby="bio-heading">
+        <div class="profile-bio-block">
+          <div class="profile-bio-header">
+            <h2 id="bio-heading">Hi, I'm Oliver.</h2>
+            <div class="tags-group">
+              <span class="skill-tag">Active</span>
+              <span class="skill-tag">2026</span>
+            </div>
+          </div>
+          <p class="prose">
+            I enjoy the challenge of turning theory into practice. I am motivated by the full implementation of
+            approaches, seeing how mathematical methodologies can genuinely impact the real world. I bring this same
+            active mindset to my personal life, constantly pushing my limits through endurance sports and exploration.
+          </p>
+        </div>
 
-      <!-- Current Positions & Qualifications Card -->
-      <section class="profile-card profile-card--hero profile-card--credentials card" aria-label="Positions and Qualifications">
-        <div class="credentials-grid">
+        <div class="credentials-grid" aria-label="Positions and Qualifications">
           <div class="credentials-section">
             <h3>Current Positions</h3>
             <div class="role-item">
@@ -112,46 +132,43 @@
             </div>
           </div>
         </div>
-
-        <div class="tags-group credentials-tags">
-          <span class="skill-tag">Active</span>
-          <span class="skill-tag">2026</span>
-        </div>
       </section>
 
-      <!-- Domain Pillar Cards -->
-      <a href="portfolio.html?category=Academic" class="profile-card profile-card--pillar profile-card--academic card">
-        <h3>Academic</h3>
-        <div class="tags-group">
-          <span class="skill-tag">Mathematical Modelling</span>
-          <span class="skill-tag">Interdisciplinary Research</span>
-          <span class="skill-tag">Data Analysis</span>
-        </div>
-        <span class="funnel-arrow">View Portfolio ➔</span>
-      </a>
+      <!-- Tier 2: Secondary Domain Pillars (Uniform Green Boxes) -->
+      <div class="profile-pillars">
+        <a href="portfolio.html?category=Academic" class="profile-pillar card box--green">
+          <h3>Academic</h3>
+          <div class="tags-group">
+            <span class="skill-tag">Mathematical Modelling</span>
+            <span class="skill-tag">Interdisciplinary Research</span>
+            <span class="skill-tag">Data Analysis</span>
+          </div>
+          <span class="funnel-arrow">View Portfolio ➔</span>
+        </a>
 
-      <a href="timeline.html" class="profile-card profile-card--pillar profile-card--athletic card">
-        <h3>Athletic &amp; Adventure</h3>
-        <div class="tags-group">
-          <span class="skill-tag skill-tag--green">Triathlon</span>
-          <span class="skill-tag skill-tag--green">Yoga</span>
-          <span class="skill-tag skill-tag--green">Hiking</span>
-        </div>
-        <span class="funnel-arrow">Explore Timeline ➔</span>
-      </a>
+        <a href="timeline.html" class="profile-pillar card box--green">
+          <h3>Athletic &amp; Adventure</h3>
+          <div class="tags-group">
+            <span class="skill-tag">Triathlon</span>
+            <span class="skill-tag">Yoga</span>
+            <span class="skill-tag">Hiking</span>
+          </div>
+          <span class="funnel-arrow">Explore Timeline ➔</span>
+        </a>
 
-      <a href="portfolio.html?category=Artistic" class="profile-card profile-card--pillar profile-card--artistic card">
-        <h3>Artistic</h3>
-        <div class="tags-group">
-          <span class="skill-tag skill-tag--rose">Music</span>
-          <span class="skill-tag skill-tag--rose">Photography</span>
-          <span class="skill-tag skill-tag--rose">Poetry</span>
-        </div>
-        <span class="funnel-arrow">View Portfolio ➔</span>
-      </a>
+        <a href="portfolio.html?category=Artistic" class="profile-pillar card box--green">
+          <h3>Artistic</h3>
+          <div class="tags-group">
+            <span class="skill-tag">Music</span>
+            <span class="skill-tag">Photography</span>
+            <span class="skill-tag">Poetry</span>
+          </div>
+          <span class="funnel-arrow">View Portfolio ➔</span>
+        </a>
+      </div>
 
-      <!-- Contact Card -->
-      <section class="profile-card profile-card--contact card" aria-labelledby="contact-heading">
+      <!-- Tier 3: Contact Strip (Neutral White + Dark Grey) -->
+      <section class="profile-contact card box--neutral" aria-labelledby="contact-heading">
         <div class="contact-copy">
           <h3 id="contact-heading">Contact Me</h3>
           <p class="prose">I am always open to new connections, collaborative projects, and discussing shared interests.</p>
@@ -185,7 +202,7 @@
     </div>
   </main>
 
-  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite">
+  <div id="copy-toast" class="copy-toast box--red" role="status" aria-live="polite">
     Email copied to clipboard!
   </div>
 

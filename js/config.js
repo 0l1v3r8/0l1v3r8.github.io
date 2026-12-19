@@ -10,6 +10,8 @@ export const SITE_CONFIG = Object.freeze({
   SITE_TITLE: "Oliver Brady",
   SITE_TAGLINE: "Oliver Brady — Learning More • Going Further",
   CONTACT_EMAIL: "contact@oliverbrady.uk",
+  THEME_STORAGE_KEY: "ob-theme",
+  DEFAULT_THEME: "dark",
   DATA_PATHS: Object.freeze({
     portfolio: "data/portfolio.json",
     achievements: "data/achievements.csv"

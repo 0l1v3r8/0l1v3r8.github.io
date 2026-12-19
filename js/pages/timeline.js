@@ -136,22 +136,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     timelineContainer.innerHTML = yearGroups
       .map((yearGroup) => {
-        let previousMonth = null;
-
         const rowsMarkup = yearGroup.events
           .map((event) => {
-            const isRepeatedMonth = event.month === previousMonth;
-            previousMonth = event.month;
-
+            const isPrimary = event.category.some(
+              (cat) => cat.toLowerCase() === "academic"
+            );
+            const boxClass = isPrimary ? "box--blue" : "box--green";
             const isOpen = expandedIds.has(event.id);
             const formattedDate = formatMonthYear(event.month, event.year);
             const isoDate = formatIsoYearMonth(event.month, event.year);
 
             const tagsMarkup = event.category
-              .map(
-                (cat) =>
-                  `<span class="tag" data-cat="${escapeHtml(cat.toLowerCase())}">${escapeHtml(cat)}</span>`
-              )
+              .map((cat) => `<span class="tag">${escapeHtml(cat)}</span>`)
               .join("");
 
             const linkMarkup = event.link
@@ -159,10 +155,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               : "";
 
             return `
-              <article class="timeline-row ${isOpen ? "is-open" : ""}" data-event-id="${event.id}" role="listitem">
-                <time class="timeline-row-date ${isRepeatedMonth ? "is-repeated-month" : ""}" datetime="${isoDate}">
-                  ${escapeHtml(formattedDate)}
-                </time>
+              <article class="timeline-row ${boxClass} ${isOpen ? "is-open" : ""}" data-event-id="${event.id}" role="listitem">
                 <span class="timeline-row-dot" aria-hidden="true"></span>
                 <div class="timeline-entry">
                   <button
@@ -172,7 +165,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     aria-controls="timeline-panel-${event.id}"
                   >
                     <span class="timeline-entry-heading">
-                      <span class="timeline-mobile-date">${escapeHtml(formattedDate)}</span>
+                      <time class="timeline-inline-date" datetime="${isoDate}">${escapeHtml(formattedDate)}</time>
                       <span class="timeline-entry-title">${escapeHtml(event.event)}</span>
                     </span>
                     <span class="timeline-entry-meta">
@@ -195,9 +188,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         return `
           <section class="timeline-year-section" aria-labelledby="year-heading-${yearGroup.year}">
             <div class="timeline-year-row">
-              <h2 class="timeline-year-label" id="year-heading-${yearGroup.year}">${yearGroup.year}</h2>
               <span class="timeline-year-dot" aria-hidden="true"></span>
-              <span class="timeline-year-rule" aria-hidden="true"></span>
+              <h2 class="timeline-year-label" id="year-heading-${yearGroup.year}">${yearGroup.year}</h2>
             </div>
             <div class="timeline-list" role="list">
               ${rowsMarkup}
@@ -286,7 +278,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     new CategoryFilter({
       container: filterContainer,
       categories: uniqueCategories,
-      variantClass: "blue-variant",
       onFilterChange: (selected) => {
         selectedCategories = selected;
         renderTimeline();

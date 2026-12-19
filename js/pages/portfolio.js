@@ -45,14 +45,14 @@ function buildMediaMarkup(item) {
       return `<div class="video-responsive"><iframe src="${src}" title="${title}" allowfullscreen loading="lazy"></iframe></div>`;
     case "pdf":
       return `
-        <div class="media-callout pdf-variant">
+        <div class="media-callout">
           <span>PDF Document</span>
           <a href="${src}" target="_blank" rel="noopener noreferrer" class="callout-btn">View</a>
         </div>
       `;
     case "website":
       return `
-        <div class="media-callout web-variant">
+        <div class="media-callout">
           <span>Webpage</span>
           <a href="${src}" target="_blank" rel="noopener noreferrer" class="callout-btn">View</a>
         </div>
@@ -156,11 +156,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     portfolioContainer.innerHTML = filtered
       .map((item, idx) => {
+        const isPrimary = item.category.some(
+          (cat) => cat.toLowerCase() === "academic"
+        );
+        const boxClass = isPrimary ? "box--blue" : "box--green";
         const tags = item.category
-          .map(
-            (cat) =>
-              `<span class="tag" data-cat="${escapeHtml(cat.toLowerCase())}">${escapeHtml(cat)}</span>`
-          )
+          .map((cat) => `<span class="tag">${escapeHtml(cat)}</span>`)
           .join("");
         const formattedDate = formatMonthYear(item.month, item.year);
         const descriptionText = item.description || "";
@@ -168,7 +169,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const descId = `portfolio-desc-${idx}`;
 
         return `
-          <article class="portfolio-card card" role="listitem">
+          <article class="portfolio-card card ${boxClass}" role="listitem">
             <div class="portfolio-media">
               ${buildMediaMarkup(item)}
             </div>
