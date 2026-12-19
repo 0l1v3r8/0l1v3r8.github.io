@@ -50,13 +50,16 @@ function buildMediaMarkup(item) {
           <a href="${src}" target="_blank" rel="noopener noreferrer" class="callout-btn">View</a>
         </div>
       `;
-    case "website":
+    case "website": {
+      const isExternal = /^https?:\/\//i.test(item.source || "");
+      const linkAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
       return `
         <div class="media-callout">
           <span>Webpage</span>
-          <a href="${src}" target="_blank" rel="noopener noreferrer" class="callout-btn">View</a>
+          <a href="${src}"${linkAttrs} class="callout-btn">View</a>
         </div>
       `;
+    }
     default:
       return "";
   }

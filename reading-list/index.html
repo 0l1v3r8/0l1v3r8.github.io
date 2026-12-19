@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#14171a" />
+  <meta name="description" content="Recommended books, reading progress, academic texts, and personal reviews by Oliver Brady." />
+  <link rel="icon" href="../images/OB_white_circle.png" type="image/png" />
+  <title>Oliver Brady - Reading List</title>
+
+  <script src="../js/theme-init.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="reading-list.css" />
+</head>
+
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Rounded Floating Sub-Site Header -->
+  <header class="rl-header">
+    <a href="../portfolio.html" class="rl-back-link">← Portfolio</a>
+
+    <div class="rl-title-group">
+      <span class="rl-brand-stripe" aria-hidden="true"></span>
+      <h1>Reading List</h1>
+    </div>
+
+    <span id="rl-progress-pill" class="rl-progress-pill" aria-live="polite">0 / 0 Read</span>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="rl-main">
+    <div class="controls-bar rl-controls" role="region" aria-label="Reading List Filters">
+      <div class="controls-group">
+        <span class="controls-label">Status</span>
+        <div class="filter-toolbar" id="status-filter" role="group" aria-label="Filter by Reading Status">
+          <button type="button" class="filter-pill" data-status="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-pill" data-status="unread" aria-pressed="false">To Read</button>
+          <button type="button" class="filter-pill" data-status="read" aria-pressed="false">Read</button>
+        </div>
+      </div>
+
+      <span class="controls-divider" aria-hidden="true"></span>
+
+      <div class="controls-group">
+        <span class="controls-label">Category</span>
+        <div class="filter-toolbar" id="category-filter" role="group" aria-label="Filter by Category">
+          <button type="button" class="filter-pill" data-category="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-pill" data-category="Nonfiction" aria-pressed="false">Nonfiction</button>
+          <button type="button" class="filter-pill" data-category="Fiction" aria-pressed="false">Fiction</button>
+          <button type="button" class="filter-pill" data-category="Academic" aria-pressed="false">Academic</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="rl-status" class="rl-status" hidden></div>
+
+    <!-- General Reading Section (Fiction & Nonfiction) -->
+    <section id="general-section" class="rl-section" aria-labelledby="general-heading">
+      <div class="rl-section-header">
+        <h2 id="general-heading" class="rl-section-pill">General Reading</h2>
+        <span id="general-count" class="rl-count-pill"></span>
+      </div>
+      <div id="general-list" class="rl-book-list" role="list">
+        <p class="status-message">Loading reading list...</p>
+      </div>
+    </section>
+
+    <!-- Academic Books Section -->
+    <section id="academic-section" class="rl-section" aria-labelledby="academic-heading">
+      <div class="rl-section-header">
+        <h2 id="academic-heading" class="rl-section-pill">Academic Books</h2>
+        <span id="academic-count" class="rl-count-pill"></span>
+      </div>
+      <div id="academic-list" class="rl-book-list" role="list"></div>
+    </section>
+  </main>
+
+  <button type="button" class="theme-floating-toggle" data-theme-toggle
+    aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+    </svg>
+    <span class="label-light">Light</span>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+    <span class="label-dark">Dark</span>
+  </button>
+
+  <script type="module" src="reading-list.js"></script>
+</body>
+
+</html>

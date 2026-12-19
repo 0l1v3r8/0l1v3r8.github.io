@@ -86,5 +86,17 @@
     "type": "website",
     "source": "precip_site/precip.html",
     "description": "A comprehensive exploration of extreme precipitation risk and catastrophe modeling, featuring interactive visualizations and insights from my PhD research."
+  },
+  {
+    "title": "Reading List",
+    "category": [
+      "Academic",
+      "Artistic"
+    ],
+    "month": 12,
+    "year": 2026,
+    "type": "website",
+    "source": "reading-list/index.html",
+    "description": "A curated list of books and academic texts I have read or plan to read, with personal notes and reviews."
   }
 ]
