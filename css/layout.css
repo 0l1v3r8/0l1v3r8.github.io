@@ -113,6 +113,28 @@
   white-space: nowrap;
 }
 
+.brand-stripe {
+  width: 8px;
+  height: 34px;
+  border-radius: 4px;
+  border: 1px solid rgba(30, 36, 40, 0.1);
+  flex-shrink: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-blue-light) 0%,
+    var(--color-blue-light) 60%,
+    var(--color-green-light) 60%,
+    var(--color-green-light) 100%
+  );
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.brand-link:hover .brand-stripe,
+.brand-link:focus-visible .brand-stripe {
+  transform: scaleY(1.06);
+  border-color: rgba(30, 36, 40, 0.22);
+}
+
 /* --- Primary Pill Navigation (Dark Grey Active State) --- */
 .primary-nav {
   justify-self: center;
@@ -195,6 +217,11 @@
     font-size: 0.68rem;
   }
 
+  .brand-stripe {
+    width: 7px;
+    height: 30px;
+  }
+
   .header-socials {
     grid-area: socials;
   }
@@ -225,6 +252,11 @@
 @media (max-width: 380px) {
   .brand-title {
     font-size: 0.96rem;
+  }
+
+  .brand-stripe {
+    width: 6px;
+    height: 26px;
   }
 
   .header-socials {

@@ -295,6 +295,13 @@ class SiteVerificationTests(unittest.TestCase):
                 self.assertEqual(current_links, [])
             else:
                 self.assertIn("site-header", html_text, f"{page} must include site-header taskbar")
+                brand_match = re.search(
+                    r'<a href="index\.html" class="brand-link"[^>]*>(.*?)</a>',
+                    html_text,
+                    re.DOTALL,
+                )
+                self.assertIsNotNone(brand_match, f"{page} missing brand-link to index.html")
+                self.assertIn("brand-stripe", brand_match.group(1), f"{page} missing brand-stripe inside brand-link")
                 self.assertNotIn("site-footer", html_text, f"{page} should not render a footer")
                 self.assertNotIn("page-intro", html_text, f"{page} should not render redundant page-intro banner")
                 self.assertEqual(current_links, [page], f"{page} aria-current nav mismatch: {current_links}")
@@ -344,6 +351,16 @@ class SiteVerificationTests(unittest.TestCase):
         header_match = re.search(r'\.site-header\s*\{([^}]*)\}', layout_css)
         self.assertIsNotNone(header_match, "Missing .site-header rule")
         self.assertIn("border-radius: var(--radius-pill);", header_match.group(1))
+        brand_stripe_match = re.search(r'\.brand-stripe\s*\{([^}]*)\}', layout_css)
+        self.assertIsNotNone(brand_stripe_match, "Missing .brand-stripe rule")
+        brand_stripe_css = brand_stripe_match.group(1)
+        self.assertIn("var(--color-blue-light)", brand_stripe_css)
+        self.assertIn("var(--color-green-light)", brand_stripe_css)
+        self.assertLess(
+            brand_stripe_css.index("var(--color-blue-light)"),
+            brand_stripe_css.index("var(--color-green-light)"),
+            "Light blue sky must sit above light green ground in taskbar stripe",
+        )
         self.assertNotIn(":focus-within", layout_css, "layout.css must not use sticky :focus-within")
         self.assertIn("@media (hover: hover) and (pointer: fine)", layout_css)
         self.assertIn(".site-header:hover .portrait-wrapper", layout_css)
