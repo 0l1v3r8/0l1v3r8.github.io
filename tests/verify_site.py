@@ -262,7 +262,19 @@ class SiteVerificationTests(unittest.TestCase):
 
             self.assertIn("data-share-site", html_text, f"{page} missing share website trigger")
             self.assertIn("data-theme-toggle", html_text, f"{page} missing theme toggle button")
+            self.assertIn("theme-floating-toggle", html_text, f"{page} theme toggle must be standalone floating button")
             self.assertIn("js/theme-init.js", html_text, f"{page} missing synchronous theme init script")
+
+            for social_match in re.finditer(
+                r'<div class="[^"]*social-links[^"]*"[^>]*>(.*?)</div>',
+                html_text,
+                re.DOTALL,
+            ):
+                self.assertNotIn(
+                    "data-theme-toggle",
+                    social_match.group(1),
+                    f"{page} must not group theme toggle inside social-links",
+                )
 
             current_links = [
                 href for href, attrs in extractor.anchors if attrs.get("aria-current") == "page"
@@ -297,9 +309,19 @@ class SiteVerificationTests(unittest.TestCase):
         for box_class in (".box--neutral", ".box--blue", ".box--green", ".box--red"):
             self.assertIn(box_class, components_css, f"Missing {box_class} scoped colour class")
         self.assertNotIn("[data-cat=", components_css, "Tags must not mix colours via [data-cat]")
+        active_filter_match = re.search(
+            r'\.filter-pill\[aria-pressed="true"\][^{]*\{([^}]*)\}',
+            components_css,
+        )
+        self.assertIsNotNone(active_filter_match, "Missing active filter pill rule")
+        self.assertIn("var(--color-red-light)", active_filter_match.group(1))
+        self.assertIn("var(--color-red-dark)", active_filter_match.group(1))
 
-        # Verify homepage-only share service and non-sticky monogram swap
+        # Verify homepage-only share service, rounded taskbar, and non-sticky monogram swap
         layout_css = (ROOT_DIR / "css" / "layout.css").read_text(encoding="utf-8")
+        header_match = re.search(r'\.site-header\s*\{([^}]*)\}', layout_css)
+        self.assertIsNotNone(header_match, "Missing .site-header rule")
+        self.assertIn("border-radius: var(--radius-pill);", header_match.group(1))
         self.assertNotIn(":focus-within", layout_css, "layout.css must not use sticky :focus-within")
         self.assertIn("@media (hover: hover) and (pointer: fine)", layout_css)
         self.assertIn(".site-header:hover .portrait-wrapper", layout_css)

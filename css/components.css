@@ -111,12 +111,54 @@
   height: 18px;
 }
 
-/* --- Theme Toggle Icon Visibility (Sun on Dark, Moon on Light) --- */
-:root[data-theme="light"] .theme-toggle-btn .icon-sun {
+/* --- Standalone Floating Light/Dark Backdrop Toggle --- */
+.theme-floating-toggle {
+  appearance: none;
+  position: fixed;
+  bottom: 1.1rem;
+  right: 1.1rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.44rem 0.88rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-text-main);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.theme-floating-toggle svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.theme-floating-toggle:hover {
+  transform: translateY(-2px);
+  background-color: var(--color-grey-subtle);
+  border-color: var(--color-text-main);
+  box-shadow: var(--shadow-hover);
+}
+
+:root[data-theme="light"] .theme-floating-toggle .icon-sun,
+:root[data-theme="light"] .theme-floating-toggle .label-light {
   display: none;
 }
 
-:root:not([data-theme="light"]) .theme-toggle-btn .icon-moon {
+:root:not([data-theme="light"]) .theme-floating-toggle .icon-moon,
+:root:not([data-theme="light"]) .theme-floating-toggle .label-dark {
   display: none;
 }
 
@@ -188,10 +230,11 @@
   color: var(--color-text-main);
 }
 
-.filter-pill[aria-pressed="true"] {
-  background-color: var(--color-text-main);
-  border-color: var(--color-text-main);
-  color: var(--color-surface);
+.filter-pill[aria-pressed="true"],
+.filter-pill[aria-pressed="true"]:hover {
+  background-color: var(--color-red-light);
+  border-color: var(--color-red-dark);
+  color: var(--color-red-dark);
 }
 
 /* --- Status Messages & Red Error Alerts --- */
@@ -243,4 +286,10 @@
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 520px) {
+  .copy-toast {
+    bottom: 3.65rem;
+  }
 }

@@ -47,10 +47,11 @@
   color: var(--color-text-main);
 }
 
-.utility-pill-btn[aria-pressed="true"] {
-  background-color: var(--color-text-main);
-  border-color: var(--color-text-main);
-  color: var(--color-surface);
+.utility-pill-btn[aria-pressed="true"],
+.utility-pill-btn[aria-pressed="true"]:hover {
+  background-color: var(--color-red-light);
+  border-color: var(--color-red-dark);
+  color: var(--color-red-dark);
 }
 
 .utility-pill-btn:disabled {

@@ -6,24 +6,25 @@
  * centered main content area.
  */
 
-/* --- Slim Sticky Top Header (White + Dark Grey Chrome) --- */
+/* --- Slim Floating Rounded Top Header (White + Dark Grey Chrome) --- */
 .site-header {
   position: sticky;
-  top: 0;
+  top: 0.65rem;
   z-index: 50;
-  width: 100%;
+  width: calc(100% - (var(--gutter) * 2));
+  max-width: var(--max-width);
+  margin: 0.65rem auto 0;
   background-color: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--color-border);
-  box-shadow: var(--shadow-header);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
 }
 
 .header-inner {
   width: 100%;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0.48rem var(--gutter);
+  padding: 0.42rem 0.65rem;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -158,20 +159,26 @@
   width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: clamp(1.1rem, 2.5vw, 1.75rem) var(--gutter) clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.1rem, 2.5vw, 1.75rem) var(--gutter) 4rem;
   display: flex;
   flex-direction: column;
 }
 
 /* --- Responsive Header Breakpoints --- */
 @media (max-width: 820px) {
+  .site-header {
+    top: 0.5rem;
+    margin-top: 0.5rem;
+    border-radius: var(--radius-md);
+  }
+
   .header-inner {
     grid-template-columns: 1fr auto;
     grid-template-areas:
       "brand socials"
       "nav nav";
     gap: 0.5rem;
-    padding: 0.5rem var(--gutter);
+    padding: 0.55rem 0.75rem;
   }
 
   .brand-link {
