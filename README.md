@@ -25,16 +25,18 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 │       ├── portfolio.css       # Portfolio grid, 16:9 media frames & clamping
 │       └── timeline.css        # Vertical timeline spine, dots & collapsible entries
 ├── js/
-│   ├── config.js               # Centralized data paths, email & timing constants
+│   ├── config.js               # Centralized URLs, theme defaults, email & timings
+│   ├── theme-init.js           # Zero-FOUC synchronous dark/light backdrop init
 │   ├── utils/
 │   │   ├── formatters.js       # HTML escaping & date formatting helpers
 │   │   └── csv-parser.js       # RFC 4180 state-machine CSV parser
 │   ├── components/
-│   │   ├── clipboard-toast.js  # Email copy, native/clipboard site share & ARIA toast
+│   │   ├── clipboard-toast.js  # Email copy, homepage-only share & red alert toast
+│   │   ├── theme-service.js    # Dark (default) / Light backdrop toggle persistence
 │   │   ├── category-filter.js  # Accessible button-based category filter toolbar
-│   │   └── site-shell.js       # Shared shell wiring for email copy & share buttons
+│   │   └── site-shell.js       # Shared shell wiring for email, share & theme buttons
 │   └── pages/
-│       ├── home.js             # Home page bootstrap
+│       ├── home.js             # Business card touch/keyboard OB toggle & bootstrap
 │       ├── profile.js          # Profile page bootstrap
 │       ├── portfolio.js        # Portfolio filtering, media fallbacks & description toggles
 │       └── timeline.js         # Vertical timeline rendering, expand/collapse & sorting
@@ -45,7 +47,12 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 
 ## Design System & Typography
 
-- **Palette**: Dark Teal (`#1A5668`), Light Blue (`#BFE5EF`), Dark Forest Green (`#3A5719`), Light Sage (`#BFD6A1`), Crimson (`#B30000`), and Soft Rose (`#FADBD8`) on a warm neutral canvas (`#F8FAF9` / `#FFFFFF`).
+- **Colour Hierarchy (Single Colour Per Box)**:
+  - **White + Dark Grey (`#FFFFFF` / `#1E2428` / `#5F6B73`)**: Clean primary chrome (taskbar, navigation pills, filters, homepage business card, contact strip).
+  - **Blue (`#1A5668` / `#BFE5EF` / `#EDF7FA`)**: Primary content boxes and headings (`Profile` overview & credentials, `Academic` portfolio and timeline entries).
+  - **Green (`#3A5719` / `#BFD6A1` / `#F2F7EC`)**: Secondary content boxes (`Profile` domain pillars, non-`Academic` portfolio and timeline entries).
+  - **Red (`#B30000` / `#FADBD8` / `#FDF3F2`)**: Alerts and notifications only (toast banner and error/empty-state alerts).
+- **Dark / Light Backdrop Theme**: Defaults to Dark (`#14171A` radial backdrop matching the business card) with a toggle button to switch the background to Light (`#F8FAF9`). Content boxes always stay crisp white (`#FFFFFF`) in both modes.
 - **Typography**:
   - **Lato** (`--font-sans`): Headings, navigation, buttons, tags, dates, and UI controls.
   - **Merriweather** (`--font-serif`, `.prose`): Formal and longform prose (biography, contact copy, portfolio descriptions, and timeline milestone descriptions).

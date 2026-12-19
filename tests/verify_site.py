@@ -261,12 +261,13 @@ class SiteVerificationTests(unittest.TestCase):
             self.assertEqual(extractor.h1_count, 1, f"{page} should contain exactly one <h1>")
 
             self.assertIn("data-share-site", html_text, f"{page} missing share website trigger")
+            self.assertIn("data-theme-toggle", html_text, f"{page} missing theme toggle button")
+            self.assertIn("js/theme-init.js", html_text, f"{page} missing synchronous theme init script")
 
             current_links = [
                 href for href, attrs in extractor.anchors if attrs.get("aria-current") == "page"
             ]
             if page == "index.html":
-                self.assertIn('class="home-body"', html_text, "index.html must apply dark stage home-body class")
                 self.assertIn("business-card", html_text, "index.html must render virtual business card")
                 self.assertNotIn("site-header", html_text, "index.html must not render the taskbar header")
                 self.assertNotIn("primary-nav", html_text, "index.html must not render primary-nav taskbar")
@@ -286,11 +287,18 @@ class SiteVerificationTests(unittest.TestCase):
                 self.assertNotIn("page-intro", html_text, f"{page} should not render redundant page-intro banner")
                 self.assertEqual(current_links, [page], f"{page} aria-current nav mismatch: {current_links}")
 
-        # Verify dark stage CSS, homepage-only share service, and non-sticky monogram swap
-        home_css = (ROOT_DIR / "css" / "pages" / "home.css").read_text(encoding="utf-8")
-        self.assertIn(".home-body", home_css)
-        self.assertIn("--color-home-stage-bg", home_css)
+        # Verify backdrop-only dark/light theme tokens and single-colour box scoping
+        tokens_css = (ROOT_DIR / "css" / "tokens.css").read_text(encoding="utf-8")
+        self.assertIn(':root[data-theme="dark"]', tokens_css)
+        self.assertIn(':root[data-theme="light"]', tokens_css)
+        self.assertIn("--color-surface: #ffffff;", tokens_css)
 
+        components_css = (ROOT_DIR / "css" / "components.css").read_text(encoding="utf-8")
+        for box_class in (".box--neutral", ".box--blue", ".box--green", ".box--red"):
+            self.assertIn(box_class, components_css, f"Missing {box_class} scoped colour class")
+        self.assertNotIn("[data-cat=", components_css, "Tags must not mix colours via [data-cat]")
+
+        # Verify homepage-only share service and non-sticky monogram swap
         layout_css = (ROOT_DIR / "css" / "layout.css").read_text(encoding="utf-8")
         self.assertNotIn(":focus-within", layout_css, "layout.css must not use sticky :focus-within")
         self.assertIn("@media (hover: hover) and (pointer: fine)", layout_css)
