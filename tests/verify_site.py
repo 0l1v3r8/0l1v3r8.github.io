@@ -316,6 +316,15 @@ class SiteVerificationTests(unittest.TestCase):
         self.assertIsNotNone(active_filter_match, "Missing active filter pill rule")
         self.assertIn("var(--color-red-light)", active_filter_match.group(1))
         self.assertIn("var(--color-red-dark)", active_filter_match.group(1))
+        controls_bar_match = re.search(r'\.controls-bar\s*\{([^}]*)\}', components_css)
+        self.assertIsNotNone(controls_bar_match, "Missing .controls-bar dock rule")
+        self.assertIn("background-color: var(--color-surface);", controls_bar_match.group(1))
+        self.assertIn("border-radius: var(--radius-pill);", controls_bar_match.group(1))
+
+        # Verify mobile profile contact card resets vertical flex basis
+        profile_css = (ROOT_DIR / "css" / "pages" / "profile.css").read_text(encoding="utf-8")
+        self.assertNotIn("flex: 1 1 300px", profile_css, "Must not inflate mobile contact card height")
+        self.assertIn("flex: 0 0 auto;", profile_css)
 
         # Verify homepage-only share service, rounded taskbar, and non-sticky monogram swap
         layout_css = (ROOT_DIR / "css" / "layout.css").read_text(encoding="utf-8")
@@ -341,8 +350,13 @@ class SiteVerificationTests(unittest.TestCase):
         shell_js = (ROOT_DIR / "js" / "components" / "site-shell.js").read_text(encoding="utf-8")
         self.assertIn("data-share-site", shell_js)
 
-        # Verify collapsible vertical timeline & progressive disclosure in portfolio
+        # Verify collapsible vertical timeline, filter docks, and progressive disclosure
+        portfolio_html = (ROOT_DIR / "portfolio.html").read_text(encoding="utf-8")
+        self.assertIn("controls-group", portfolio_html)
+        self.assertIn("controls-label", portfolio_html)
         timeline_html = (ROOT_DIR / "timeline.html").read_text(encoding="utf-8")
+        self.assertIn("controls-group", timeline_html)
+        self.assertIn("controls-label", timeline_html)
         self.assertIn('id="expand-toggle-btn"', timeline_html)
         timeline_js = (ROOT_DIR / "js" / "pages" / "timeline.js").read_text(encoding="utf-8")
         self.assertIn("timeline-toggle", timeline_js)

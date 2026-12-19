@@ -148,7 +148,8 @@
 }
 
 .contact-copy {
-  flex: 1 1 300px;
+  flex: 1 1 16rem;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -170,6 +171,13 @@
   .profile-contact {
     flex-direction: column;
     align-items: flex-start;
+    padding: 0.95rem 1.15rem;
+    gap: 0.65rem;
+  }
+
+  .contact-copy {
+    flex: 0 0 auto;
+    width: 100%;
   }
 }
 
