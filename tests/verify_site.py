@@ -326,6 +326,19 @@ class SiteVerificationTests(unittest.TestCase):
         self.assertNotIn("flex: 1 1 300px", profile_css, "Must not inflate mobile contact card height")
         self.assertIn("flex: 0 0 auto;", profile_css)
 
+        # Verify right-hand sky (light blue) / ground (light green) stripe on business card
+        home_css = (ROOT_DIR / "css" / "pages" / "home.css").read_text(encoding="utf-8")
+        stripe_match = re.search(r'\.business-card::after\s*\{([^}]*)\}', home_css)
+        self.assertIsNotNone(stripe_match, "Missing .business-card::after stripe rule")
+        stripe_css = stripe_match.group(1)
+        self.assertIn("var(--color-blue-light)", stripe_css)
+        self.assertIn("var(--color-green-light)", stripe_css)
+        self.assertLess(
+            stripe_css.index("var(--color-blue-light)"),
+            stripe_css.index("var(--color-green-light)"),
+            "Light blue sky must sit above light green ground",
+        )
+
         # Verify homepage-only share service, rounded taskbar, and non-sticky monogram swap
         layout_css = (ROOT_DIR / "css" / "layout.css").read_text(encoding="utf-8")
         header_match = re.search(r'\.site-header\s*\{([^}]*)\}', layout_css)
