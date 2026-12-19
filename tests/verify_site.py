@@ -108,14 +108,19 @@ class SiteVerificationTests(unittest.TestCase):
         current_csv = (ROOT_DIR / "data" / "achievements.csv").read_text(encoding="utf-8")
         self.assertEqual(normalize_newlines(current_csv), normalize_newlines(original_csv))
 
-        original_json = subprocess.check_output(
-            ["git", "show", "e68a898:portfolio.json"],
-            cwd=ROOT_DIR,
-            text=True,
-            encoding="utf-8",
+        original_json = json.loads(
+            subprocess.check_output(
+                ["git", "show", "e68a898:portfolio.json"],
+                cwd=ROOT_DIR,
+                text=True,
+                encoding="utf-8",
+            )
         )
-        current_json = (ROOT_DIR / "data" / "portfolio.json").read_text(encoding="utf-8")
-        self.assertEqual(normalize_newlines(current_json), normalize_newlines(original_json))
+        current_json = json.loads((ROOT_DIR / "data" / "portfolio.json").read_text(encoding="utf-8"))
+        self.assertEqual(current_json[: len(original_json)], original_json)
+        self.assertEqual(len(current_json), len(original_json) + 1)
+        self.assertEqual(current_json[-1]["title"], "Reading List")
+        self.assertEqual(current_json[-1]["source"], "reading-list/index.html")
 
     def test_02_profile_text_preserved_verbatim(self) -> None:
         """All original text, headings, tags, and contact links in profile.html must remain intact."""
@@ -190,7 +195,7 @@ class SiteVerificationTests(unittest.TestCase):
     def test_04_portfolio_json_schema(self) -> None:
         """Every portfolio entry must conform to expected fields and media types."""
         items = json.loads((ROOT_DIR / "data" / "portfolio.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(items), 8, "Expected 8 portfolio items")
+        self.assertEqual(len(items), 9, "Expected 9 portfolio items")
 
         allowed_types = {"image", "video", "youtube", "pdf", "website"}
         for idx, item in enumerate(items):
@@ -407,6 +412,66 @@ class SiteVerificationTests(unittest.TestCase):
         portfolio_js = (ROOT_DIR / "js" / "pages" / "portfolio.js").read_text(encoding="utf-8")
         self.assertIn('class="prose', portfolio_js)
         self.assertIn('class="prose"', timeline_js)
+
+    def test_07_reading_list_subsite(self) -> None:
+        """Verify the self-contained reading list sub-site, CSV ordering, assets, and portfolio-only access."""
+        rl_dir = ROOT_DIR / "reading-list"
+        csv_path = rl_dir / "books.csv"
+        html_path = rl_dir / "index.html"
+
+        self.assertTrue(csv_path.is_file(), "Missing reading-list/books.csv")
+        self.assertTrue(html_path.is_file(), "Missing reading-list/index.html")
+
+        # Validate CSV schema, categories, and exact initial row ordering
+        with csv_path.open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            self.assertEqual(reader.fieldnames, ["title", "author", "category", "read", "review"])
+            rows = list(reader)
+
+        expected_titles = [
+            "Escape from Model Land",
+            "The Primacy of Doubt",
+            "Predicting Our Climate Future",
+            "Stochastics of Hydroclimatic Extremes: A Cool Look at Risk",
+            "Modelling Extremal Events: for Insurance and Finance",
+            "An Introduction to Statistical Modeling of Extreme Values",
+        ]
+        self.assertEqual([row["title"] for row in rows], expected_titles)
+        allowed_categories = {"Fiction", "Nonfiction", "Academic"}
+        for idx, row in enumerate(rows, start=2):
+            self.assertIn(row["category"], allowed_categories, f"Row {idx} invalid category")
+            self.assertTrue(row["author"].strip(), f"Row {idx} missing author")
+        self.assertEqual([r["category"] for r in rows[:3]], ["Nonfiction", "Nonfiction", "Nonfiction"])
+        self.assertEqual([r["category"] for r in rows[3:]], ["Academic", "Academic", "Academic"])
+
+        # Validate HTML structure, theme integration, and relative assets
+        rl_html = html_path.read_text(encoding="utf-8")
+        self.assertIn("family=Lato", rl_html)
+        self.assertIn("family=Merriweather", rl_html)
+        self.assertIn("../js/theme-init.js", rl_html)
+        self.assertIn("../portfolio.html", rl_html)
+        self.assertIn("data-theme-toggle", rl_html)
+        self.assertIn('id="general-section"', rl_html)
+        self.assertIn('id="academic-section"', rl_html)
+
+        extractor = AssetExtractor()
+        extractor.feed(rl_html)
+        for ref in extractor.stylesheets + extractor.scripts + extractor.images:
+            if ref.startswith("http"):
+                continue
+            resolved = (rl_dir / ref).resolve()
+            self.assertTrue(resolved.is_file(), f"Missing reading-list asset: {ref}")
+            self.assertGreater(resolved.stat().st_size, 0, f"Empty reading-list asset: {ref}")
+        for href, _ in extractor.anchors:
+            if href.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            resolved = (rl_dir / href).resolve()
+            self.assertTrue(resolved.is_file(), f"Broken reading-list link: {href}")
+
+        # Ensure Reading List is NOT linked directly from index, profile, or timeline
+        for page in ("index.html", "profile.html", "timeline.html"):
+            page_text = (ROOT_DIR / page).read_text(encoding="utf-8")
+            self.assertNotIn("reading-list", page_text, f"{page} must not link directly to reading-list")
 
 
 if __name__ == "__main__":

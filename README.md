@@ -41,6 +41,11 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 │       ├── portfolio.js        # Portfolio filtering, media fallbacks & description toggles
 │       └── timeline.js         # Vertical timeline rendering, expand/collapse & sorting
 ├── images/                     # Portraits, brand marks & social icons
+├── reading-list/               # Self-contained reading list sub-site (via Portfolio)
+│   ├── index.html              # Separate General Reading & Academic Books views
+│   ├── books.csv               # Ordered book tracker & reviews (CSV)
+│   ├── reading-list.css        # Self-contained reading list layout styles
+│   └── reading-list.js         # CSV parser, filters, review toggles & theme sync
 └── tests/
     └── verify_site.py          # Automated verification suite
 ```
@@ -61,6 +66,7 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 
 - **Timeline Milestones**: Edit `data/achievements.csv` (`month,year,event,category,description,link`). Multiple categories can be pipe-delimited (e.g. `Athletic|Adventure`).
 - **Portfolio Projects**: Edit `data/portfolio.json`. Supported `type` values are `"image"`, `"video"`, `"youtube"`, `"pdf"`, and `"website"`.
+- **Reading List**: Edit `reading-list/books.csv` (`title,author,category,read,review`). Books display in exact CSV row order. `category` accepts `Fiction`, `Nonfiction`, or `Academic` (`Academic` renders in its own separate section). Set `read` to `yes` or `no`; add multi-line reviews in quotes to enable the expandable review toggle.
 - **Profile & Bio**: Edit `profile.html`.
 
 ## Local Preview & Verification
