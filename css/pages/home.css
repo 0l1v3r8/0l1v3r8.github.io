@@ -85,6 +85,13 @@
   letter-spacing: 0.015em;
 }
 
+.business-card .social-btn:hover,
+.business-card .social-btn:focus-visible {
+  background-color: var(--color-red-light);
+  border-color: var(--color-red-dark);
+  color: var(--color-red-dark);
+}
+
 .business-card-identity .social-links {
   margin-top: 0.4rem;
   flex-wrap: wrap;
@@ -122,9 +129,9 @@
 
 .business-card-link:hover,
 .business-card-link:focus-visible {
-  background-color: var(--color-text-main);
-  border-color: var(--color-text-main);
-  color: var(--color-surface);
+  background-color: var(--color-red-light);
+  border-color: var(--color-red-dark);
+  color: var(--color-red-dark);
   transform: translateY(-1px);
 }
 

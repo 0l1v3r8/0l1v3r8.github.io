@@ -74,14 +74,14 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .site-header:hover .portrait-wrapper .portrait-hover,
+  .brand-link:hover .portrait-wrapper .portrait-hover,
   .brand-link:focus-visible .portrait-wrapper .portrait-hover,
   .business-card:hover .portrait-wrapper .portrait-hover,
   .business-card .portrait-wrapper:focus-visible .portrait-hover {
     opacity: 1;
   }
 
-  .site-header:hover .portrait-wrapper .portrait-default,
+  .brand-link:hover .portrait-wrapper .portrait-default,
   .brand-link:focus-visible .portrait-wrapper .portrait-default,
   .business-card:hover .portrait-wrapper .portrait-default,
   .business-card .portrait-wrapper:focus-visible .portrait-default {
@@ -114,9 +114,9 @@
 }
 
 .brand-stripe {
-  width: 8px;
-  height: 34px;
-  border-radius: 4px;
+  width: 12px;
+  height: 38px;
+  border-radius: 6px;
   border: 1px solid rgba(30, 36, 40, 0.1);
   flex-shrink: 0;
   background: linear-gradient(
@@ -218,8 +218,9 @@
   }
 
   .brand-stripe {
-    width: 7px;
-    height: 30px;
+    width: 10px;
+    height: 34px;
+    border-radius: 5px;
   }
 
   .header-socials {
@@ -255,8 +256,9 @@
   }
 
   .brand-stripe {
-    width: 6px;
-    height: 26px;
+    width: 9px;
+    height: 30px;
+    border-radius: 4.5px;
   }
 
   .header-socials {

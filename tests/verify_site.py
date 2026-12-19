@@ -345,6 +345,13 @@ class SiteVerificationTests(unittest.TestCase):
             stripe_css.index("var(--color-green-light)"),
             "Light blue sky must sit above light green ground",
         )
+        card_hover_match = re.search(
+            r'\.business-card-link:hover[^{]*\{([^}]*)\}',
+            home_css,
+        )
+        self.assertIsNotNone(card_hover_match, "Missing .business-card-link:hover rule")
+        self.assertIn("var(--color-red-light)", card_hover_match.group(1))
+        self.assertIn("var(--color-red-dark)", card_hover_match.group(1))
 
         # Verify homepage-only share service, rounded taskbar, and non-sticky monogram swap
         layout_css = (ROOT_DIR / "css" / "layout.css").read_text(encoding="utf-8")
@@ -363,7 +370,8 @@ class SiteVerificationTests(unittest.TestCase):
         )
         self.assertNotIn(":focus-within", layout_css, "layout.css must not use sticky :focus-within")
         self.assertIn("@media (hover: hover) and (pointer: fine)", layout_css)
-        self.assertIn(".site-header:hover .portrait-wrapper", layout_css)
+        self.assertNotIn(".site-header:hover", layout_css, "Taskbar OB swap must be scoped to .brand-link:hover")
+        self.assertIn(".brand-link:hover .portrait-wrapper", layout_css)
         self.assertIn(".business-card:hover .portrait-wrapper", layout_css)
         self.assertIn(".portrait-wrapper.is-monogram", layout_css)
 
