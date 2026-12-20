@@ -1,0 +1,10 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Brady;Oliver;;;
+FN:Oliver Brady
+EMAIL;TYPE=INTERNET:contact@oliverbrady.uk
+URL:https://oliverbrady.uk
+ITEM1.URL:https://www.linkedin.com/in/oliver-brady-60729a12a/
+ITEM1.X-ABLabel:LinkedIn
+NOTE:Learning More - Going Further
+END:VCARD

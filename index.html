@@ -61,8 +61,39 @@
                 <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
               </svg>
             </button>
+            <!-- Save Contact: downloads a vCard containing only published contact details -->
+            <a href="data/oliver-brady.vcf" download="Oliver-Brady.vcf" class="social-btn"
+              aria-label="Save Contact (vCard)" title="Save Contact">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <line x1="19" y1="8" x2="19" y2="14"></line>
+                <line x1="22" y1="11" x2="16" y2="11"></line>
+              </svg>
+            </a>
+            <!-- QR Code: reveals the collapsed #qr-panel below -->
+            <button type="button" class="social-btn" id="qr-toggle-btn" aria-expanded="false" aria-controls="qr-panel"
+              aria-label="Show Website QR Code" title="Show QR Code">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 20h4v-3"></path>
+              </svg>
+            </button>
           </div>
         </div>
+      </div>
+
+      <!-- Collapsed-by-default QR code for the homepage URL (pre-generated, verified SVG) -->
+      <div class="qr-panel" id="qr-panel" hidden>
+        <div class="qr-frame">
+          <img src="images/qr-oliverbrady.svg" alt="QR code for oliverbrady.uk" class="qr-image" width="144"
+            height="144" />
+        </div>
+        <span class="qr-caption">oliverbrady.uk</span>
       </div>
 
       <nav class="business-card-links" aria-label="Site Sections">

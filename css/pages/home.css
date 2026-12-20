@@ -92,9 +92,50 @@
   color: var(--color-red-dark);
 }
 
+/* Active QR toggle uses the business card's red selection theme */
+.business-card .social-btn[aria-expanded="true"] {
+  background-color: var(--color-red-light);
+  border-color: var(--color-red-dark);
+  color: var(--color-red-dark);
+}
+
 .business-card-identity .social-links {
   margin-top: 0.4rem;
   flex-wrap: wrap;
+}
+
+/* --- Collapsed QR Code Drawer (White + Dark Grey) --- */
+.qr-panel {
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.qr-panel[hidden] {
+  display: none !important;
+}
+
+.qr-frame {
+  padding: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+}
+
+.qr-image {
+  display: block;
+  width: 144px;
+  height: 144px;
+}
+
+.qr-caption {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--color-text-muted);
 }
 
 /* --- Minimalist Text Navigation Strip (Dark Grey Chrome) --- */
