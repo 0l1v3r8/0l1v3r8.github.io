@@ -53,7 +53,8 @@
   .book-review-cue,
   .business-card .social-links,
   .business-card-links,
-  .qr-panel {
+  .business-card-back,
+  .card-flip-btn {
     display: none !important;
   }
 
@@ -117,6 +118,10 @@
   .home-stage {
     min-height: 0 !important;
     padding: 0 !important;
+  }
+
+  .business-card-inner {
+    transform: none !important;
   }
 
   /* --- Profile: Compact One-Page CV --- */

@@ -12,24 +12,57 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-x: clip; /* Contains the card edge mid-flip on narrow screens */
 }
 
-/* --- Virtual Business Card (White + Dark Grey + Sky/Ground Right Stripe) --- */
+/* --- Two-Sided Virtual Business Card ---
+   Both faces share one grid cell, so they are always exactly the same size. */
 .business-card {
+  width: min(100%, 490px);
+  perspective: 1400px;
+}
+
+.business-card-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+
+.business-card.is-flipped .business-card-inner,
+.business-card-back {
+  transform: rotateY(180deg);
+}
+
+/* --- Card Faces (White + Dark Grey + Sky/Ground Right Stripe) --- */
+.business-card-face {
+  --card-pad: clamp(1.5rem, 4vw, 2.1rem);
+  grid-area: 1 / 1;
   position: relative;
   overflow: hidden;
-  width: min(100%, 490px);
-  padding: clamp(1.5rem, 4vw, 2.1rem);
-  padding-right: calc(clamp(1.5rem, 4vw, 2.1rem) + 12px);
-  border: 1px solid var(--color-border);
+  min-width: 0;
+  padding: var(--card-pad);
+  padding-right: calc(var(--card-pad) + 12px);
   box-shadow: var(--shadow-hover);
-  display: flex;
-  flex-direction: column;
-  gap: 1.4rem;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 
-.business-card::after {
+.business-card-front {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.4rem;
+}
+
+.business-card-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+}
+
+.business-card-face::after {
   content: '';
   position: absolute;
   top: 0;
@@ -92,50 +125,81 @@
   color: var(--color-red-dark);
 }
 
-/* Active QR toggle uses the business card's red selection theme */
-.business-card .social-btn[aria-expanded="true"] {
-  background-color: var(--color-red-light);
-  border-color: var(--color-red-dark);
-  color: var(--color-red-dark);
-}
-
 .business-card-identity .social-links {
   margin-top: 0.4rem;
   flex-wrap: wrap;
 }
 
-/* --- Collapsed QR Code Drawer (White + Dark Grey) --- */
-.qr-panel {
-  padding-top: 1.15rem;
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
+/* --- Corner Flip Control (Same Spot on Both Faces) --- */
+.card-flip-btn {
+  appearance: none;
+  position: absolute;
+  top: 0.7rem;
+  right: calc(clamp(10px, 2.5vw, 14px) + 0.7rem);
+  z-index: 1;
+  display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-}
-
-.qr-panel[hidden] {
-  display: none !important;
-}
-
-.qr-frame {
-  padding: 0.4rem;
-  border: 1px solid var(--color-border);
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-sm);
-  background-color: var(--color-surface);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
+.card-flip-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.card-flip-btn:hover,
+.card-flip-btn:focus-visible {
+  background-color: var(--color-red-light);
+  color: var(--color-red-dark);
+}
+
+/* --- Back Face: QR Code & Sharing --- */
 .qr-image {
   display: block;
-  width: 144px;
-  height: 144px;
+  width: 152px;
+  height: 152px;
+  flex-shrink: 0;
 }
 
-.qr-caption {
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: var(--color-text-muted);
+.card-share {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.card-share-url {
+  margin-bottom: 0.2rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--color-text-main);
+}
+
+.card-share .business-card-link {
+  gap: 0.45rem;
+  padding-inline: 1rem;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.card-share svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 /* --- Minimalist Text Navigation Strip (Dark Grey Chrome) --- */
@@ -192,10 +256,38 @@
   .business-card-identity {
     align-items: center;
   }
+
+  .business-card-back {
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .card-share {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .card-share-url {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .card-share .business-card-link {
+    padding-inline: 0.7rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 374px) {
+  .card-share .business-card-link {
+    gap: 0.3rem;
+    padding-inline: 0.4rem;
+  }
 }
 
 @media (max-width: 339px) {
-  .business-card-links {
+  .business-card-links,
+  .card-share {
     grid-template-columns: 1fr;
   }
 }

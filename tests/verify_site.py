@@ -340,8 +340,8 @@ class SiteVerificationTests(unittest.TestCase):
 
         # Verify right-hand sky (light blue) / ground (light green) stripe on business card
         home_css = (ROOT_DIR / "css" / "pages" / "home.css").read_text(encoding="utf-8")
-        stripe_match = re.search(r'\.business-card::after\s*\{([^}]*)\}', home_css)
-        self.assertIsNotNone(stripe_match, "Missing .business-card::after stripe rule")
+        stripe_match = re.search(r'\.business-card-face::after\s*\{([^}]*)\}', home_css)
+        self.assertIsNotNone(stripe_match, "Missing .business-card-face::after stripe rule")
         stripe_css = stripe_match.group(1)
         self.assertIn("var(--color-blue-light)", stripe_css)
         self.assertIn("var(--color-green-light)", stripe_css)
@@ -505,6 +505,20 @@ class SiteVerificationTests(unittest.TestCase):
         for page, categories in links:
             for category in categories.split(","):
                 self.assertIn(category, known[page], f"Unknown {page} category {category!r}")
+
+    def test_09_business_card_faces(self) -> None:
+        """Navigation lives on the card front only; QR, share, and contact on the back only."""
+        html_text = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
+        front, back = html_text.split('id="card-front"', 1)[1].split('id="card-back"', 1)
+        back = back.split("</section>", 1)[0]
+
+        self.assertIn("business-card-links", front)
+        self.assertNotIn("business-card-links", back)
+        for marker in ("data-share-site", "oliver-brady.vcf", "qr-oliverbrady.svg"):
+            self.assertNotIn(marker, front, f"{marker} must not be on the card front")
+            self.assertIn(marker, back, f"{marker} missing from the card back")
+        self.assertEqual(front.count("data-card-flip"), 1)
+        self.assertEqual(back.count("data-card-flip"), 1)
 
 
 if __name__ == "__main__":

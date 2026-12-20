@@ -27,32 +27,83 @@
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <main id="main-content" class="home-stage">
-    <section class="business-card card box--neutral" id="business-card" aria-labelledby="hero-heading">
-      <div class="business-card-top">
-        <div class="portrait-wrapper" id="card-portrait" role="button" tabindex="0" aria-pressed="false"
-          aria-label="Switch between portrait and OB logo">
-          <img src="images/Portrait.JPG" alt="Oliver Brady Portrait" class="portrait-default" />
-          <img src="images/OB_white_circle.png" alt="Oliver Brady Logo" class="portrait-hover" />
+    <section class="business-card" id="business-card" aria-labelledby="hero-heading">
+      <div class="business-card-inner">
+        <!-- Front: identity, social links & site navigation -->
+        <div class="business-card-face business-card-front card box--neutral" id="card-front">
+          <button type="button" class="card-flip-btn" data-card-flip aria-label="Flip card to show QR code"
+            title="Show QR code">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 20h4v-3"></path>
+            </svg>
+          </button>
+
+          <div class="business-card-top">
+            <div class="portrait-wrapper" id="card-portrait" role="button" tabindex="0" aria-pressed="false"
+              aria-label="Switch between portrait and OB logo">
+              <img src="images/Portrait.JPG" alt="Oliver Brady Portrait" class="portrait-default" />
+              <img src="images/OB_white_circle.png" alt="Oliver Brady Logo" class="portrait-hover" />
+            </div>
+
+            <div class="business-card-identity">
+              <h1 id="hero-heading">Oliver Brady</h1>
+              <p class="business-card-tagline">Learning More • Going Further</p>
+
+              <div class="social-links" aria-label="Direct Contact Links">
+                <a href="https://www.linkedin.com/in/oliver-brady-60729a12a/" target="_blank" rel="noopener noreferrer"
+                  class="social-btn" aria-label="LinkedIn">
+                  <img src="images/linkedin_logo.png" alt="LinkedIn" />
+                </a>
+                <a href="https://www.instagram.com/_oliverbrady_/" target="_blank" rel="noopener noreferrer"
+                  class="social-btn" aria-label="Instagram">
+                  <img src="images/instagram_logo.png" alt="Instagram" />
+                </a>
+                <a href="mailto:contact@oliverbrady.uk" class="social-btn" data-copy-email="contact@oliverbrady.uk"
+                  aria-label="Copy Email Address">
+                  <img src="images/email.png" alt="Email" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <nav class="business-card-links" aria-label="Site Sections">
+            <a href="profile.html" class="business-card-link">Profile</a>
+            <a href="portfolio.html" class="business-card-link">Portfolio</a>
+            <a href="timeline.html" class="business-card-link">Timeline</a>
+          </nav>
         </div>
 
-        <div class="business-card-identity">
-          <h1 id="hero-heading">Oliver Brady</h1>
-          <p class="business-card-tagline">Learning More • Going Further</p>
+        <!-- Back: QR code (pre-generated, verified SVG), Save Contact & Share -->
+        <div class="business-card-face business-card-back card box--neutral" id="card-back" inert>
+          <button type="button" class="card-flip-btn" data-card-flip aria-label="Flip card back to the front"
+            title="Back to front">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14L4 9l5-5"></path>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path>
+            </svg>
+          </button>
 
-          <div class="social-links" aria-label="Direct Contact Links">
-            <a href="https://www.linkedin.com/in/oliver-brady-60729a12a/" target="_blank" rel="noopener noreferrer"
-              class="social-btn" aria-label="LinkedIn">
-              <img src="images/linkedin_logo.png" alt="LinkedIn" />
+          <img src="images/qr-oliverbrady.svg" alt="QR code for oliverbrady.uk" class="qr-image" width="152"
+            height="152" />
+
+          <div class="card-share">
+            <p class="card-share-url">oliverbrady.uk</p>
+            <a href="data/oliver-brady.vcf" download="Oliver-Brady.vcf" class="business-card-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <line x1="19" y1="8" x2="19" y2="14"></line>
+                <line x1="22" y1="11" x2="16" y2="11"></line>
+              </svg>
+              Save Contact
             </a>
-            <a href="https://www.instagram.com/_oliverbrady_/" target="_blank" rel="noopener noreferrer"
-              class="social-btn" aria-label="Instagram">
-              <img src="images/instagram_logo.png" alt="Instagram" />
-            </a>
-            <a href="mailto:contact@oliverbrady.uk" class="social-btn" data-copy-email="contact@oliverbrady.uk"
-              aria-label="Copy Email Address">
-              <img src="images/email.png" alt="Email" />
-            </a>
-            <button type="button" class="social-btn" data-share-site aria-label="Share Website" title="Share Website">
+            <button type="button" class="business-card-link" data-share-site>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
                 <circle cx="18" cy="5" r="3"></circle>
@@ -61,47 +112,11 @@
                 <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
                 <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
               </svg>
-            </button>
-            <!-- Save Contact: downloads a vCard containing only published contact details -->
-            <a href="data/oliver-brady.vcf" download="Oliver-Brady.vcf" class="social-btn"
-              aria-label="Save Contact (vCard)" title="Save Contact">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <line x1="19" y1="8" x2="19" y2="14"></line>
-                <line x1="22" y1="11" x2="16" y2="11"></line>
-              </svg>
-            </a>
-            <!-- QR Code: reveals the collapsed #qr-panel below -->
-            <button type="button" class="social-btn" id="qr-toggle-btn" aria-expanded="false" aria-controls="qr-panel"
-              aria-label="Show Website QR Code" title="Show QR Code">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 20h4v-3"></path>
-              </svg>
+              Share Website
             </button>
           </div>
         </div>
       </div>
-
-      <!-- Collapsed-by-default QR code for the homepage URL (pre-generated, verified SVG) -->
-      <div class="qr-panel" id="qr-panel" hidden>
-        <div class="qr-frame">
-          <img src="images/qr-oliverbrady.svg" alt="QR code for oliverbrady.uk" class="qr-image" width="144"
-            height="144" />
-        </div>
-        <span class="qr-caption">oliverbrady.uk</span>
-      </div>
-
-      <nav class="business-card-links" aria-label="Site Sections">
-        <a href="profile.html" class="business-card-link">Profile</a>
-        <a href="portfolio.html" class="business-card-link">Portfolio</a>
-        <a href="timeline.html" class="business-card-link">Timeline</a>
-      </nav>
     </section>
   </main>
 
