@@ -3,7 +3,8 @@
  *
  * Fetches achievement records from CSV, renders a continuous vertical timeline
  * grouped by year with collapsed-by-default milestone rows, and supports
- * category filtering, single/all expand-collapse, and Newest/Oldest sorting.
+ * category filtering, keyword search, single/all expand-collapse, and
+ * Newest/Oldest sorting. Filter state is mirrored in the URL for sharing.
  */
 
 import { SITE_CONFIG } from "../config.js";
@@ -13,7 +14,13 @@ import {
   formatMonthYear
 } from "../utils/formatters.js";
 import { parseAchievementsCsv } from "../utils/csv-parser.js";
+import {
+  matchesSearchQuery,
+  parseUrlFilterState,
+  syncUrlFilterState
+} from "../utils/url-state.js";
 import { CategoryFilter } from "../components/category-filter.js";
+import { ExpandableSearch } from "../components/expandable-search.js";
 import { initSiteShell } from "../components/site-shell.js";
 
 /**
@@ -54,12 +61,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const timelineContainer = document.getElementById("timeline-container");
   const filterContainer = document.getElementById("filter-container");
+  const searchContainer = document.getElementById("search-container");
   const expandToggleBtn = document.getElementById("expand-toggle-btn");
   const sortToggleBtn = document.getElementById("sort-toggle-btn");
 
   let allEvents = [];
   let visibleEvents = [];
   let selectedCategories = [];
+  let searchQuery = "";
   let sortOrder = "desc"; // Default to most recent milestones first
   const expandedIds = new Set();
 
@@ -114,20 +123,47 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   /**
+   * Mirrors the active filters, query, and sort order into the URL.
+   */
+  function syncUrl() {
+    syncUrlFilterState({
+      categories: selectedCategories,
+      query: searchQuery,
+      sort: sortOrder
+    });
+  }
+
+  /**
+   * Returns true when an event passes the active category filters and query.
+   *
+   * @param {Object} event
+   * @returns {boolean}
+   */
+  function isEventVisible(event) {
+    const matchesCategory =
+      selectedCategories.length === 0 ||
+      event.category.some((cat) => selectedCategories.includes(cat));
+    return (
+      matchesCategory &&
+      matchesSearchQuery(searchQuery, [
+        event.event,
+        event.description,
+        event.category.join(" "),
+        formatMonthYear(event.month, event.year)
+      ])
+    );
+  }
+
+  /**
    * Renders the vertical timeline stream for the active filters and sort order.
    */
   function renderTimeline() {
-    visibleEvents =
-      selectedCategories.length === 0
-        ? allEvents
-        : allEvents.filter((event) =>
-            event.category.some((cat) => selectedCategories.includes(cat))
-          );
+    visibleEvents = allEvents.filter(isEventVisible);
 
     if (visibleEvents.length === 0) {
       syncExpandAllButton();
       timelineContainer.innerHTML = `
-        <p class="status-message error">No achievements match the selected filters.</p>
+        <p class="status-message error">No achievements match your filters or search.</p>
       `;
       return;
     }
@@ -256,6 +292,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     sortToggleBtn.addEventListener("click", () => {
       sortOrder = sortOrder === "desc" ? "asc" : "desc";
       syncSortButton();
+      syncUrl();
       renderTimeline();
     });
   }
@@ -275,11 +312,30 @@ document.addEventListener("DOMContentLoaded", async () => {
       ...new Set(allEvents.flatMap((event) => event.category))
     ].sort();
 
+    const initialState = parseUrlFilterState(uniqueCategories);
+    selectedCategories = initialState.categories;
+    searchQuery = initialState.query;
+    sortOrder = initialState.sort ?? sortOrder;
+    syncSortButton();
+
     new CategoryFilter({
       container: filterContainer,
       categories: uniqueCategories,
+      initialSelected: selectedCategories,
       onFilterChange: (selected) => {
         selectedCategories = selected;
+        syncUrl();
+        renderTimeline();
+      }
+    });
+
+    new ExpandableSearch({
+      container: searchContainer,
+      label: "Search timeline",
+      initialQuery: searchQuery,
+      onSearchChange: (query) => {
+        searchQuery = query;
+        syncUrl();
         renderTimeline();
       }
     });

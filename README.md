@@ -19,6 +19,7 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 │   ├── base.css                # Reset, document flow, .prose serif rules & a11y
 │   ├── layout.css              # Slim sticky subpage taskbar, portrait swap & main frame
 │   ├── components.css          # Cards, tags, inline filter toolbar, social buttons & toast
+│   ├── print.css               # One-page CV & expanded printable pages
 │   └── pages/
 │       ├── home.css            # Dark-stage virtual business card styles
 │       ├── profile.css         # Compact 12-column Profile Bento layout
@@ -29,11 +30,13 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 │   ├── theme-init.js           # Zero-FOUC synchronous dark/light backdrop init
 │   ├── utils/
 │   │   ├── formatters.js       # HTML escaping & date formatting helpers
+│   │   ├── url-state.js        # Shareable filter/search/sort URL state
 │   │   └── csv-parser.js       # RFC 4180 state-machine CSV parser
 │   ├── components/
 │   │   ├── clipboard-toast.js  # Email copy, homepage-only share & red alert toast
 │   │   ├── theme-service.js    # Dark (default) / Light backdrop toggle persistence
 │   │   ├── category-filter.js  # Accessible button-based category filter toolbar
+│   │   ├── expandable-search.js # Icon-only search that expands on demand (Timeline)
 │   │   └── site-shell.js       # Shared shell wiring for email, share & theme buttons
 │   └── pages/
 │       ├── home.js             # Business card touch/keyboard OB toggle & bootstrap
@@ -68,6 +71,16 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 - **Portfolio Projects**: Edit `data/portfolio.json`. Supported `type` values are `"image"`, `"video"`, `"youtube"`, `"pdf"`, and `"website"`.
 - **Reading List**: Edit `reading-list/books.csv` (`title,author,category,read,review`). Books display in exact CSV row order. `category` accepts `Fiction`, `Nonfiction`, or `Academic` (`Academic` renders in its own separate section). Set `read` to `yes` or `no`; add multi-line reviews in quotes to enable the expandable review toggle.
 - **Profile & Bio**: Edit `profile.html`.
+
+## Shareable Links
+
+Filters are mirrored in the page URL, so any filtered view can be copied and shared:
+
+- `timeline.html?category=Athletic,Adventure`, `timeline.html?q=marathon`, `timeline.html?sort=asc` (parameters can be combined)
+- `portfolio.html?category=Academic`
+- `reading-list/index.html?status=unread&category=Academic`
+
+On the Timeline, click the magnifying glass or press `/` to search, and `Esc` to clear and close.
 
 ## Local Preview & Verification
 

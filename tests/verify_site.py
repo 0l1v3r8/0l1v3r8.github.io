@@ -473,6 +473,38 @@ class SiteVerificationTests(unittest.TestCase):
             page_text = (ROOT_DIR / page).read_text(encoding="utf-8")
             self.assertNotIn("reading-list", page_text, f"{page} must not link directly to reading-list")
 
+    def test_08_search_and_deep_links(self) -> None:
+        """Timeline search stays collapsed by default and filters are mirrored in shareable URLs."""
+        timeline_html = (ROOT_DIR / "timeline.html").read_text(encoding="utf-8")
+        self.assertIn('id="search-container"', timeline_html)
+        self.assertNotIn("<input", timeline_html, "Search must stay collapsed behind its icon")
+
+        search_js = (ROOT_DIR / "js" / "components" / "expandable-search.js").read_text(encoding="utf-8")
+        self.assertRegex(search_js, r'class="dock-search-field"[^>]*\shidden>')
+        self.assertIn('aria-expanded="false"', search_js)
+
+        for page_js in ("timeline.js", "portfolio.js"):
+            text = (ROOT_DIR / "js" / "pages" / page_js).read_text(encoding="utf-8")
+            self.assertIn("parseUrlFilterState(", text)
+            self.assertIn("syncUrlFilterState(", text)
+
+        # Category deep links on the profile must name categories that exist in the data
+        with (ROOT_DIR / "data" / "achievements.csv").open(encoding="utf-8", newline="") as handle:
+            timeline_categories = {
+                cat.strip() for row in csv.DictReader(handle) for cat in row["category"].split("|")
+            }
+        items = json.loads((ROOT_DIR / "data" / "portfolio.json").read_text(encoding="utf-8"))
+        known = {
+            "timeline": timeline_categories,
+            "portfolio": {cat for item in items for cat in item["category"]},
+        }
+        profile_html = (ROOT_DIR / "profile.html").read_text(encoding="utf-8")
+        links = re.findall(r'href="(timeline|portfolio)\.html\?category=([^"&]+)"', profile_html)
+        self.assertEqual(len(links), 3)
+        for page, categories in links:
+            for category in categories.split(","):
+                self.assertIn(category, known[page], f"Unknown {page} category {category!r}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
