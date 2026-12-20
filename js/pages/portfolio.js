@@ -2,12 +2,13 @@
  * Portfolio Page Controller
  *
  * Loads portfolio entries from JSON, provides multi-category filtering with
- * optional `?category=` URL pre-selection, and attaches graceful SVG fallback
+ * shareable `?category=` URLs, and attaches graceful SVG fallback
  * frames whenever local placeholder image or video files are absent.
  */
 
 import { SITE_CONFIG } from "../config.js";
 import { escapeHtml, formatMonthYear } from "../utils/formatters.js";
+import { parseUrlFilterState, syncUrlFilterState } from "../utils/url-state.js";
 import { CategoryFilter } from "../components/category-filter.js";
 import { initSiteShell } from "../components/site-shell.js";
 
@@ -109,23 +110,6 @@ function attachMediaFallbacks(container) {
       source.addEventListener("error", () => swapToPlaceholder(video, "video"), { once: true });
     });
   });
-}
-
-/**
- * Parses an optional `?category=` query string parameter against valid categories.
- *
- * @param {string[]} availableCategories
- * @returns {string[]}
- */
-function getInitialCategoriesFromUrl(availableCategories) {
-  const params = new URLSearchParams(window.location.search);
-  const requested = params.get("category");
-  if (!requested) {
-    return [];
-  }
-  const normalized = requested.trim().toLowerCase();
-  const match = availableCategories.find((cat) => cat.toLowerCase() === normalized);
-  return match ? [match] : [];
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -231,13 +215,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       ...new Set(portfolioData.flatMap((item) => item.category))
     ].sort();
 
-    const initialSelected = getInitialCategoriesFromUrl(uniqueCategories);
+    const { categories: initialSelected } = parseUrlFilterState(uniqueCategories);
 
     new CategoryFilter({
       container: filterContainer,
       categories: uniqueCategories,
       initialSelected,
-      onFilterChange: (selected) => renderPortfolioItems(selected)
+      onFilterChange: (selected) => {
+        syncUrlFilterState({ categories: selected });
+        renderPortfolioItems(selected);
+      }
     });
 
     renderPortfolioItems(initialSelected);

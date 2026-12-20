@@ -3,7 +3,8 @@
  *
  * Reads `books.csv` preserving exact row order, separates General Reading
  * (Fiction & Nonfiction, green cards) from Academic Books (blue cards),
- * supports status/category filtering, expandable reviews, and the shared
+ * supports status/category filtering with shareable URLs
+ * (`?status=unread&category=Academic`), expandable reviews, and the shared
  * Dark (default) / Light backdrop toggle (`ob-theme`).
  */
 
@@ -291,6 +292,51 @@ document.addEventListener("DOMContentLoaded", async () => {
   let categoryFilter = "all";
   const expandedBookIds = new Set();
 
+  /**
+   * Marks the pill matching `value` as pressed within a filter toolbar.
+   */
+  function syncPills(toolbar, key, value) {
+    toolbar.querySelectorAll("button.filter-pill").forEach((pill) => {
+      pill.setAttribute("aria-pressed", String(pill.dataset[key] === value));
+    });
+  }
+
+  /**
+   * Returns the valid pill value requested by `?key=` (case-insensitive), or "all".
+   */
+  function readUrlFilter(toolbar, key) {
+    const requested = new URLSearchParams(window.location.search).get(key);
+    const values = [...toolbar.querySelectorAll("button.filter-pill")].map(
+      (pill) => pill.dataset[key]
+    );
+    return (
+      values.find((value) => value.toLowerCase() === requested?.trim().toLowerCase()) ?? "all"
+    );
+  }
+
+  /**
+   * Mirrors active filters into the URL, omitting the "all" defaults.
+   */
+  function syncUrl() {
+    const params = new URLSearchParams();
+    if (statusFilter !== "all") {
+      params.set("status", statusFilter);
+    }
+    if (categoryFilter !== "all") {
+      params.set("category", categoryFilter);
+    }
+    const search = params.toString();
+    try {
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`
+      );
+    } catch {
+      // Ignore environments where history updates are unavailable
+    }
+  }
+
   function render() {
     const readTotal = allBooks.filter((book) => book.read).length;
     if (progressPill) {
@@ -372,9 +418,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     statusFilter = button.dataset.status;
-    statusFilterEl.querySelectorAll("button.filter-pill").forEach((pill) => {
-      pill.setAttribute("aria-pressed", String(pill === button));
-    });
+    syncPills(statusFilterEl, "status", statusFilter);
+    syncUrl();
     render();
   });
 
@@ -384,11 +429,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     categoryFilter = button.dataset.category;
-    categoryFilterEl.querySelectorAll("button.filter-pill").forEach((pill) => {
-      pill.setAttribute("aria-pressed", String(pill === button));
-    });
+    syncPills(categoryFilterEl, "category", categoryFilter);
+    syncUrl();
     render();
   });
+
+  statusFilter = readUrlFilter(statusFilterEl, "status");
+  categoryFilter = readUrlFilter(categoryFilterEl, "category");
+  syncPills(statusFilterEl, "status", statusFilter);
+  syncPills(categoryFilterEl, "category", categoryFilter);
 
   try {
     const response = await fetch(CSV_PATH);
