@@ -1,0 +1,208 @@
+/**
+ * Print Stylesheet (loaded with media="print" on every page)
+ *
+ * Turns any page into a clean white document when printed or saved as PDF:
+ * - Forces a white page (the dark/light backdrop is ignored) and strips
+ *   shadows, blur effects, and sticky positioning.
+ * - Hides interactive chrome (navigation, socials, filter docks, search,
+ *   theme toggle, toasts, expand/collapse affordances).
+ * - Profile prints as a compact one-page CV, with readable contact details.
+ * - Timeline milestones, reading-list reviews, and clamped portfolio
+ *   descriptions are fully expanded so nothing is lost on paper.
+ */
+
+@media print {
+  @page {
+    margin: 14mm 15mm;
+  }
+
+  /* --- Clean White Document --- */
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1e2428 !important;
+    min-height: 0 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* --- Hide Interactive & Floating Chrome --- */
+  .skip-link,
+  .primary-nav,
+  .header-socials,
+  .controls-bar,
+  .rl-controls,
+  .rl-back-link,
+  .dock-search,
+  .theme-floating-toggle,
+  .copy-toast,
+  .funnel-arrow,
+  .read-more-btn,
+  .timeline-chevron,
+  .book-review-cue,
+  .business-card .social-links,
+  .business-card-links,
+  .qr-panel {
+    display: none !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  /* --- Static Document Masthead (Subpage Taskbar & Reading List Header) --- */
+  .site-header,
+  .rl-header {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 0 1rem !important;
+    padding: 0 0 0.6rem !important;
+    background: #ffffff !important;
+    border: 0 !important;
+    border-bottom: 1.5px solid #1e2428 !important;
+    border-radius: 0 !important;
+  }
+
+  .header-inner {
+    padding: 0 !important;
+    grid-template-columns: auto 1fr !important;
+    grid-template-areas: none !important;
+  }
+
+  .brand-link {
+    grid-area: auto !important;
+  }
+
+  .brand-tagline {
+    display: block !important;
+  }
+
+  .header-inner::after {
+    content: "oliverbrady.uk  \2022  contact@oliverbrady.uk";
+    justify-self: end;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #5f6b73;
+    white-space: pre;
+  }
+
+  .site-main,
+  .rl-main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .card,
+  .timeline-entry,
+  .timeline-year-label,
+  .rl-section-pill,
+  .rl-count-pill {
+    break-inside: avoid;
+  }
+
+  /* --- Homepage Business Card --- */
+  .home-stage {
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* --- Profile: Compact One-Page CV --- */
+  .profile-layout {
+    max-width: 100% !important;
+    margin: 0 !important;
+    gap: 0.75rem !important;
+  }
+
+  .profile-overview {
+    padding: 1.1rem 1.3rem !important;
+  }
+
+  .credentials-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .credentials-section + .credentials-section {
+    border-top: 0 !important;
+    padding-top: 0 !important;
+    border-left: 1px solid rgba(26, 86, 104, 0.12) !important;
+    padding-left: 2rem !important;
+  }
+
+  .profile-pillars {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 0.6rem !important;
+  }
+
+  .profile-pillar {
+    padding: 0.85rem 1rem !important;
+  }
+
+  .profile-contact {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 0.8rem 1.1rem !important;
+  }
+
+  .profile-contact .social-links {
+    display: none !important;
+  }
+
+  .profile-contact .contact-copy::after {
+    content: "contact@oliverbrady.uk  \2022  oliverbrady.uk  \2022  linkedin.com/in/oliver-brady-60729a12a";
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1e2428;
+    white-space: pre-wrap;
+  }
+
+  /* --- Timeline: Fully Expanded Milestones --- */
+  .timeline-details[hidden] {
+    display: flex !important;
+  }
+
+  .timeline-row {
+    break-inside: avoid;
+  }
+
+  .timeline-year-row {
+    break-after: avoid;
+  }
+
+  /* --- Portfolio: Two-Column Grid, Unclamped Descriptions --- */
+  .portfolio-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .portfolio-card {
+    break-inside: avoid;
+  }
+
+  .portfolio-body .prose.is-clamped {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+  }
+
+  /* --- Reading List: Reviews Expanded --- */
+  .book-review[hidden] {
+    display: block !important;
+  }
+
+  .book-card {
+    break-inside: avoid;
+  }
+}
