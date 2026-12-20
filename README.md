@@ -36,7 +36,7 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 │   │   ├── clipboard-toast.js  # Email copy, homepage-only share & red alert toast
 │   │   ├── theme-service.js    # Dark (default) / Light backdrop toggle persistence
 │   │   ├── category-filter.js  # Accessible button-based category filter toolbar
-│   │   ├── expandable-search.js # Icon-only search that expands on demand (Timeline)
+│   │   ├── expandable-search.js # Icon-only search that expands on demand
 │   │   └── site-shell.js       # Shared shell wiring for email, share & theme buttons
 │   └── pages/
 │       ├── home.js             # Business card touch/keyboard OB toggle & bootstrap
@@ -77,10 +77,10 @@ Personal website and portfolio for **Oliver Brady** (*Learning More • Going Fu
 Filters are mirrored in the page URL, so any filtered view can be copied and shared:
 
 - `timeline.html?category=Athletic,Adventure`, `timeline.html?q=marathon`, `timeline.html?sort=asc` (parameters can be combined)
-- `portfolio.html?category=Academic`
-- `reading-list/index.html?status=unread&category=Academic`
+- `portfolio.html?category=Academic&q=notes`
+- `reading-list/index.html?status=unread&category=Academic&q=extremes`
 
-On the Timeline, click the magnifying glass or press `/` to search, and `Esc` to clear and close.
+On each of these pages, click the magnifying glass or press `/` to search, and `Esc` to clear and close.
 
 ## Local Preview & Verification
 

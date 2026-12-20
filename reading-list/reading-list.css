@@ -111,6 +111,17 @@
   margin-bottom: 0;
 }
 
+/* The opened search wraps to its own row when the dock has no room for it */
+.rl-controls:has(.dock-search.is-open) {
+  flex-wrap: wrap;
+  justify-content: center;
+  border-radius: var(--radius-md);
+}
+
+.rl-controls .dock-search.is-open {
+  flex-grow: 1;
+}
+
 .rl-status[hidden] {
   display: none !important;
 }

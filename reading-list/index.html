@@ -39,7 +39,7 @@
 
   <!-- Main Content -->
   <main id="main-content" class="rl-main">
-    <div class="controls-bar rl-controls" role="region" aria-label="Reading List Filters">
+    <div class="controls-bar controls-bar--search rl-controls" role="region" aria-label="Reading List Filters">
       <div class="controls-group">
         <span class="controls-label">Status</span>
         <div class="filter-toolbar" id="status-filter" role="group" aria-label="Filter by Reading Status">
@@ -60,6 +60,8 @@
           <button type="button" class="filter-pill" data-category="Academic" aria-pressed="false">Academic</button>
         </div>
       </div>
+
+      <div class="dock-search" id="search-container" role="search"></div>
     </div>
 
     <div id="rl-status" class="rl-status" hidden></div>

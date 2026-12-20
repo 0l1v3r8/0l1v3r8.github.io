@@ -1,15 +1,20 @@
 /**
  * Portfolio Page Controller
  *
- * Loads portfolio entries from JSON, provides multi-category filtering with
- * shareable `?category=` URLs, and attaches graceful SVG fallback
+ * Loads portfolio entries from JSON, provides multi-category filtering and
+ * keyword search with shareable URLs, and attaches graceful SVG fallback
  * frames whenever local placeholder image or video files are absent.
  */
 
 import { SITE_CONFIG } from "../config.js";
 import { escapeHtml, formatMonthYear } from "../utils/formatters.js";
-import { parseUrlFilterState, syncUrlFilterState } from "../utils/url-state.js";
+import {
+  matchesSearchQuery,
+  parseUrlFilterState,
+  syncUrlFilterState
+} from "../utils/url-state.js";
 import { CategoryFilter } from "../components/category-filter.js";
+import { ExpandableSearch } from "../components/expandable-search.js";
 import { initSiteShell } from "../components/site-shell.js";
 
 const PLACEHOLDER_ICON_SVG = `
@@ -120,23 +125,47 @@ document.addEventListener("DOMContentLoaded", async () => {
   const DESCRIPTION_CLAMP_THRESHOLD = 110;
 
   let portfolioData = [];
+  let selectedCategories = [];
+  let searchQuery = "";
 
   /**
-   * Renders portfolio cards matching `selectedCategories`.
+   * Returns true when an item passes the active category filters and query.
    *
-   * @param {string[]} [selectedCategories=[]]
+   * @param {Object} item
+   * @returns {boolean}
    */
-  function renderPortfolioItems(selectedCategories = []) {
-    const filtered =
-      selectedCategories.length === 0
-        ? portfolioData
-        : portfolioData.filter((item) =>
-            item.category.some((cat) => selectedCategories.includes(cat))
-          );
+  function isItemVisible(item) {
+    const matchesCategory =
+      selectedCategories.length === 0 ||
+      item.category.some((cat) => selectedCategories.includes(cat));
+    return (
+      matchesCategory &&
+      matchesSearchQuery(searchQuery, [
+        item.title,
+        item.description,
+        item.category.join(" "),
+        formatMonthYear(item.month, item.year)
+      ])
+    );
+  }
+
+  /**
+   * Mirrors the active filters into the URL and re-renders the grid.
+   */
+  function applyFilters() {
+    syncUrlFilterState({ categories: selectedCategories, query: searchQuery });
+    renderPortfolioItems();
+  }
+
+  /**
+   * Renders portfolio cards matching the active filters and search query.
+   */
+  function renderPortfolioItems() {
+    const filtered = portfolioData.filter(isItemVisible);
 
     if (filtered.length === 0) {
       portfolioContainer.innerHTML = `
-        <p class="status-message error">No items match the selected filters.</p>
+        <p class="status-message error">No items match your filters or search.</p>
       `;
       return;
     }
@@ -215,19 +244,31 @@ document.addEventListener("DOMContentLoaded", async () => {
       ...new Set(portfolioData.flatMap((item) => item.category))
     ].sort();
 
-    const { categories: initialSelected } = parseUrlFilterState(uniqueCategories);
+    const initialState = parseUrlFilterState(uniqueCategories);
+    selectedCategories = initialState.categories;
+    searchQuery = initialState.query;
 
     new CategoryFilter({
       container: filterContainer,
       categories: uniqueCategories,
-      initialSelected,
+      initialSelected: selectedCategories,
       onFilterChange: (selected) => {
-        syncUrlFilterState({ categories: selected });
-        renderPortfolioItems(selected);
+        selectedCategories = selected;
+        applyFilters();
       }
     });
 
-    renderPortfolioItems(initialSelected);
+    new ExpandableSearch({
+      container: document.getElementById("search-container"),
+      label: "Search portfolio",
+      initialQuery: searchQuery,
+      onSearchChange: (query) => {
+        searchQuery = query;
+        applyFilters();
+      }
+    });
+
+    renderPortfolioItems();
   } catch {
     portfolioContainer.innerHTML = `
       <p class="status-message error">Unable to load portfolio.</p>

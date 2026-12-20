@@ -1,12 +1,15 @@
 /**
- * Reading List Sub-Site Controller (Self-Contained)
+ * Reading List Sub-Site Controller
  *
  * Reads `books.csv` preserving exact row order, separates General Reading
  * (Fiction & Nonfiction, green cards) from Academic Books (blue cards),
- * supports status/category filtering with shareable URLs
- * (`?status=unread&category=Academic`), expandable reviews, and the shared
+ * supports status/category filtering and keyword search with shareable URLs
+ * (`?status=unread&category=Academic&q=climate`), expandable reviews, and the shared
  * Dark (default) / Light backdrop toggle (`ob-theme`).
  */
+
+import { ExpandableSearch } from "../js/components/expandable-search.js";
+import { matchesSearchQuery } from "../js/utils/url-state.js";
 
 const THEME_STORAGE_KEY = "ob-theme";
 const CSV_PATH = "books.csv";
@@ -290,6 +293,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let allBooks = [];
   let statusFilter = "all";
   let categoryFilter = "all";
+  let searchQuery = (new URLSearchParams(window.location.search).get("q") || "").trim();
   const expandedBookIds = new Set();
 
   /**
@@ -325,6 +329,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (categoryFilter !== "all") {
       params.set("category", categoryFilter);
     }
+    if (searchQuery) {
+      params.set("q", searchQuery);
+    }
     const search = params.toString();
     try {
       window.history.replaceState(
@@ -353,7 +360,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (categoryFilter !== "all" && book.category !== categoryFilter) {
         return false;
       }
-      return true;
+      return matchesSearchQuery(searchQuery, [
+        book.title,
+        book.author,
+        book.category,
+        book.review
+      ]);
     });
 
     const generalBooks = filtered.filter((book) => book.category !== "Academic");
@@ -361,7 +373,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (filtered.length === 0) {
       statusBanner.hidden = false;
-      statusBanner.innerHTML = `<p class="status-message error">No books match the selected filters.</p>`;
+      statusBanner.innerHTML = `<p class="status-message error">No books match your filters or search.</p>`;
       generalSection.hidden = true;
       academicSection.hidden = true;
       return;
@@ -446,6 +458,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     const csvText = await response.text();
     allBooks = parseBooksCsv(csvText);
+
+    new ExpandableSearch({
+      container: document.getElementById("search-container"),
+      label: "Search reading list",
+      initialQuery: searchQuery,
+      onSearchChange: (query) => {
+        searchQuery = query;
+        syncUrl();
+        render();
+      }
+    });
+
     render();
   } catch {
     statusBanner.hidden = false;

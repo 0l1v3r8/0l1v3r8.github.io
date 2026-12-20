@@ -474,10 +474,11 @@ class SiteVerificationTests(unittest.TestCase):
             self.assertNotIn("reading-list", page_text, f"{page} must not link directly to reading-list")
 
     def test_08_search_and_deep_links(self) -> None:
-        """Timeline search stays collapsed by default and filters are mirrored in shareable URLs."""
-        timeline_html = (ROOT_DIR / "timeline.html").read_text(encoding="utf-8")
-        self.assertIn('id="search-container"', timeline_html)
-        self.assertNotIn("<input", timeline_html, "Search must stay collapsed behind its icon")
+        """Search stays collapsed by default and filters are mirrored in shareable URLs."""
+        for page in ("timeline.html", "portfolio.html", "reading-list/index.html"):
+            page_html = (ROOT_DIR / page).read_text(encoding="utf-8")
+            self.assertIn('id="search-container"', page_html, f"{page} missing search")
+            self.assertNotIn("<input", page_html, f"{page} search must stay collapsed behind its icon")
 
         search_js = (ROOT_DIR / "js" / "components" / "expandable-search.js").read_text(encoding="utf-8")
         self.assertRegex(search_js, r'class="dock-search-field"[^>]*\shidden>')
